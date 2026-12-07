@@ -1,6 +1,6 @@
 """Find candidate response tables for the restricted LP by bounded local search."""
 
-from .decision import _tick
+from ..decision import _tick
 
 
 class ResponseSearch:

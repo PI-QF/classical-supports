@@ -95,6 +95,7 @@ def split_proof(clauses, variables, maximum, *, check, limit_error):
         check()
         checker.add(clause)
     pending = [[]]
+    reserved = 1  # Each pending clause must appear in this splitting proof.
     proof = []
     while pending:
         check()
@@ -104,11 +105,15 @@ def split_proof(clauses, variables, maximum, *, check, limit_error):
             raise RuntimeError("proof reconstruction found a satisfying assignment")
         if variable == 0:
             maximum -= len(clause) + 1
+            reserved -= len(clause) + 1
             if maximum < 0:
                 raise limit_error()
             checker.add(clause)
             proof.append(pending.pop())
         else:
             # Refuting both children makes their parent a RUP consequence.
+            reserved += 2 * (len(clause) + 2)
+            if reserved > maximum:
+                raise limit_error()
             pending.extend((clause + [variable], clause + [-variable]))
     return proof

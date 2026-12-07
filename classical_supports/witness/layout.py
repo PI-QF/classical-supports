@@ -1,7 +1,8 @@
 """Indexed evaluations and their observable marginal-product interpretations."""
 from __future__ import annotations
 
-
+from itertools import islice, product
+from math import prod
 
 def project_blocks(placement):
     return tuple(sorted(tuple(sorted((s[0], v) for s, v in group)) for group in placement))
@@ -45,10 +46,10 @@ class Layout:
 
     def interpretations(self, event):
         """Project each indexed physical factorization to observed marginals."""
-        for placement in self.placements(event):
+        for placement in self.factorizations(event):
             yield project_blocks(placement)
 
-    def placements(self, event):
+    def factorizations(self, event):
         """All observable groupings. Source-disjoint groups may also fit one original world."""
         if not event:
             yield ()
@@ -99,3 +100,57 @@ def factor_json(term):
 
 def factor_tuple(encoded):
     return tuple(tuple(tuple(lit) for lit in factor) for factor in encoded)
+
+
+def conflict(layout, values):
+    """Name two conflicting response entries, once every direct parent is known."""
+    entries = {}
+    case = layout.case
+    for site, value in values.items():
+        node = site[0]
+        parents = layout.parent_sites(site)
+        if any(p not in values for p in parents):
+            continue
+        draws = dict(layout.draws(site))
+        key = (node, tuple(draws[s] for s in case.source_parents[node]),
+               tuple(values[p] for p in parents))
+        if key in entries and entries[key][1] != value:
+            return entries[key][0], site
+        entries[key] = (site, value)
+    return None
+
+
+def layouts(layout, root, max_worlds, max_sites, limits):
+    case = layout.case
+    fixed = set(dict(root))
+    domains = [set() for _ in case.sources]
+    for site in fixed:
+        for source, label in layout.draws(site):
+            domains[source].add(label)
+    options = [sorted(d or {0}) for d in domains]
+    # Always offer the root and its directed predecessors on their own.
+    initial = layout.closure(fixed)
+    seen = set()
+    if len(initial) > max_sites:
+        limits.add('max_layout_sites')
+    else:
+        yield initial
+        seen.add(initial)
+    all_sites = set(fixed)
+    if prod(map(len, options)) > max_worlds:
+        limits.add('max_worlds')
+    for world in islice(product(*options), max_worlds):
+        sites = fixed | {layout.site(n, world) for n in range(len(case.cards))}
+        all_sites.update(sites)
+        sites = layout.closure(sites)
+        if len(sites) > max_sites:
+            limits.add('max_layout_sites')
+        elif sites not in seen:
+            yield sites
+            seen.add(sites)
+    if len(all_sites) > max_sites:
+        limits.add('max_layout_sites')
+    if len(all_sites) <= max_sites:
+        sites = layout.closure(all_sites)
+        if len(sites) <= max_sites and sites not in seen:
+            yield sites

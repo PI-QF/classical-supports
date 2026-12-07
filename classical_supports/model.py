@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from hashlib import sha256
 from heapq import heapify, heappop, heappush
 import json
@@ -58,9 +58,8 @@ def _sequence(value: object, path: str) -> list[Any]:
     return list(value)
 
 
-def _observed_names(observed: Sequence[str] | Mapping[str, Sequence[str]]) -> tuple[str, ...]:
-    values = list(observed) if isinstance(observed, Mapping) else _sequence(observed, "observed")
-    return _names(values, "observed", nonempty=True)
+def _observed_names(observed: Sequence[str]) -> tuple[str, ...]:
+    return _names(_sequence(observed, "observed"), "observed", nonempty=True)
 
 
 def _named_parents(names: tuple[str, ...], arrows: Iterable[Sequence[str]]) -> tuple[tuple[int, ...], ...]:
@@ -135,19 +134,14 @@ def _districts(
 
 
 def _read_support(
-    value: object, variables: tuple[str, ...], labels: tuple[tuple[str, ...], ...] | None,
+    value: object, variables: tuple[str, ...],
 ) -> tuple[tuple[int, ...], tuple[tuple[int, ...], ...]]:
-    support = _object(
-        value, {"order", "events"}, "support", optional=("cardinalities",) if labels is None else (),
-    )
+    support = _object(value, {"order", "events"}, "support", optional=("cardinalities",))
     order = _names(support["order"], "support.order")
     if set(order) != set(variables):
         raise ValueError("support.order must list every observed node exactly once")
     index = {name: i for i, name in enumerate(order)}
     positions = tuple(index[name] for name in variables)
-    codes = None if labels is None else tuple(
-        {value: j for j, value in enumerate(alphabet)} for alphabet in labels
-    )
     events: set[tuple[int, ...]] = set()
     inferred = [1] * len(variables)
     for i, value in enumerate(_array(support["events"], "support.events")):
@@ -158,16 +152,10 @@ def _read_support(
         encoded = []
         for j, position in enumerate(positions):
             outcome = row[position]
-            if codes is None:
-                if type(outcome) is not int or outcome < 0:
-                    raise ValueError(f"{path}[{position}] must be a nonnegative integer outcome")
-                encoded.append(outcome)
-                inferred[j] = max(inferred[j], outcome + 1)
-            else:
-                name = _name(outcome, f"{path}[{position}]")
-                if name not in codes[j]:
-                    raise ValueError(f"{path} gives unknown outcome {name!r} for {variables[j]!r}")
-                encoded.append(codes[j][name])
+            if type(outcome) is not int or outcome < 0:
+                raise ValueError(f"{path}[{position}] must be a nonnegative integer outcome")
+            encoded.append(outcome)
+            inferred[j] = max(inferred[j], outcome + 1)
         event = tuple(encoded)
         if event in events:
             raise ValueError(f"{path} duplicates a support event")
@@ -175,9 +163,7 @@ def _read_support(
     if not events:
         raise ValueError("support.events must contain at least one event")
 
-    if labels is not None:
-        cards = tuple(map(len, labels))
-    elif "cardinalities" not in support:
+    if "cardinalities" not in support:
         cards = tuple(inferred)
     else:
         supplied = _array(support["cardinalities"], "support.cardinalities")
@@ -218,31 +204,26 @@ class Case:
     districts: tuple[tuple[int, ...], ...]
     source_children: tuple[tuple[int, ...], ...]
     explicit_source_count: int
-    _legacy_labels: tuple[tuple[str, ...], ...] | None = field(default=None, compare=False, repr=False)
 
     @classmethod
     def from_dict(cls, data: object) -> Case:
-        """Read numeric version 2 or import a version 1 named case."""
+        """Read a numeric version 2 case."""
         root = _object(data, {"version", "graph", "support"}, "case")
         version = root["version"]
-        if type(version) is not int or version not in (1, 2):
-            raise ValueError("case.version must be the integer 1 or 2")
+        if type(version) is not int or version != 2:
+            raise ValueError("case.version must be the integer 2")
         graph = _object(root["graph"], {"observed", "sources"}, "graph")
         variable_names = []
-        alphabets = []
         parent_names = []
         declared_ids: set[str] = set()
-        observed_fields = {"id", "parents"} if version == 2 else {"id", "outcomes", "parents"}
         for i, value in enumerate(_array(graph["observed"], "graph.observed")):
             path = f"graph.observed[{i}]"
-            node = _object(value, observed_fields, path)
+            node = _object(value, {"id", "parents"}, path)
             name = _name(node["id"], f"{path}.id")
             if name in declared_ids:
                 raise ValueError(f"duplicate graph id {name!r}")
             declared_ids.add(name)
             variable_names.append(name)
-            if version == 1:
-                alphabets.append(_names(node["outcomes"], f"{path}.outcomes", nonempty=True))
             parent_names.append(_names(node["parents"], f"{path}.parents"))
         if not variable_names:
             raise ValueError("graph.observed must have at least one node")
@@ -287,8 +268,7 @@ class Case:
         source_parent_tuples = tuple(tuple(group) for group in source_parents)
         source_children = tuple(children)
 
-        labels = tuple(alphabets) if version == 1 else None
-        cards, events = _read_support(root["support"], variables, labels)
+        cards, events = _read_support(root["support"], variables)
         return cls(
             variables=variables,
             cards=cards,
@@ -300,7 +280,6 @@ class Case:
             districts=_districts(source_parent_tuples, source_children),
             source_children=source_children,
             explicit_source_count=explicit_source_count,
-            _legacy_labels=labels,
         )
 
     @classmethod
@@ -319,18 +298,15 @@ class Case:
     @classmethod
     def from_graph(
         cls,
-        observed: Sequence[str] | Mapping[str, Sequence[str]],
+        observed: Sequence[str],
         *,
-        events: Iterable[Sequence[int]] | Iterable[Sequence[str]],
+        events: Iterable[Sequence[int]],
         arrows: Iterable[Sequence[str]] = (),
         sources: Mapping[str, Sequence[str]] | None = None,
         order: Sequence[str] | None = None,
         cardinalities: Sequence[int] | None = None,
     ) -> Case:
-        """Construct a numeric case from ordered IDs, arrows, roots and support.
-
-        The legacy mapping of IDs to string alphabets imports a version 1 case.
-        """
+        """Construct a numeric case from ordered IDs, arrows, roots and support."""
         if sources is None:
             sources = {}
         if not isinstance(sources, Mapping):
@@ -349,16 +325,8 @@ class Case:
         }
         if cardinalities is not None:
             support["cardinalities"] = _sequence(cardinalities, "cardinalities")
-        if isinstance(observed, Mapping):
-            if cardinalities is not None:
-                raise ValueError("cardinalities cannot also be supplied with named alphabets")
-            for name, node in zip(names, nodes, strict=True):
-                node["outcomes"] = _sequence(observed[name], f"outcomes for {name!r}")
-            version = 1
-        else:
-            version = 2
         return cls.from_dict({
-            "version": version,
+            "version": 2,
             "graph": {
                 "observed": nodes,
                 "sources": [
@@ -394,47 +362,6 @@ class Case:
         }
 
     @property
-    def alphabets(self) -> tuple[tuple[str, ...], ...]:
-        """String outcomes for older Python callers. Use cards for numeric cases."""
-        if self._legacy_labels is not None:
-            return self._legacy_labels
-        return tuple(tuple(map(str, range(card))) for card in self.cards)
-
-    @property
     def fingerprint(self) -> str:
         """SHA-256 of the canonical JSON bytes."""
         return _fingerprint(self.to_dict())
-
-    def matches_fingerprint(self, value: object) -> bool:
-        """Accept the canonical case hash or a compatible legacy case hash."""
-        if type(value) is not str or len(value) != 64:
-            return False
-        return value == self.fingerprint or value == self._legacy_fingerprint()
-
-    def outcomes_for_fingerprint(self, fingerprint: str, node: int) -> range | tuple[str, ...]:
-        """Interpret a proof's split labels under its bound case format."""
-        if type(node) is not int or not 0 <= node < len(self.cards):
-            raise ValueError("invalid observed node index")
-        if fingerprint == self.fingerprint:
-            return range(self.cards[node])
-        if type(fingerprint) is str and len(fingerprint) == 64 and fingerprint == self._legacy_fingerprint():
-            return self.alphabets[node]
-        raise ValueError("fingerprint does not match this case")
-
-    def _legacy_fingerprint(self) -> str | None:
-        # A numeric case may declare a large number of unused outcomes. There
-        # is no need to expand its levels to match arbitrary foreign hashes.
-        if self._legacy_labels is None and sum(self.cards) > 4_096:
-            return None
-        labels = self.alphabets
-        data = self.to_dict()
-        data["version"] = 1
-        for node, alphabet in zip(data["graph"]["observed"], labels, strict=True):
-            node["outcomes"] = list(alphabet)
-        support = data["support"]
-        del support["cardinalities"]
-        support["events"] = [
-            [alphabet[outcome] for alphabet, outcome in zip(labels, event, strict=True)]
-            for event in self.events
-        ]
-        return _fingerprint(data)

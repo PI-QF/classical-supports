@@ -50,12 +50,5 @@ class LatentDagTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, message):
                     exogenize(("A",), hidden, arrows, events=((0,),))
 
-    def test_imports_legacy_named_alphabets(self):
-        case = exogenize({"A": ("off", "on", "unknown")}, (), (), events=(("on",),))
-        self.assertEqual(case.cards, (3,))
-        self.assertEqual(case.events, ((1,),))
-        self.assertEqual(case.to_dict()["version"], 2)
-
-
 if __name__ == "__main__":
     unittest.main()

@@ -5,16 +5,20 @@ from __future__ import annotations
 from fractions import Fraction
 from itertools import product
 import json
-from math import factorial, isfinite, lcm, prod
+from math import factorial, prod
 from time import monotonic
 
-from .anchors import _pattern
-from ._cover_ir import factor_json
-from ._decision_grid import Grid
-from ._rational_linear import solve_equalities
-from .decision import _Limit
+from .refutation import _pattern
+from .layout import factor_json
+from .._decision_grid import Grid
+from .._rational_linear import solve_equalities
+from .._threshold_sat import scoring_scale as _scoring_scale
+from ..decision import _Limit, _deadline, _tick
+from .antecedents import select_anchors
+from .receipt import FORMAT, envelope
 
-_KIND = "weighted-anchors"
+_GOAL = "anchor_guarantee"
+_METHOD = "guarantee"
 _LIMITS = {
     "max_tables": (262_144, 1_048_576),
     "max_worlds": (4_096, 16_384),
@@ -27,19 +31,6 @@ _SAT_LIMITS = {
     "max_clauses": 2_000_000,
     "max_proof_literals": 10_000_000,
 }
-
-
-def _tick(deadline):
-    if deadline is not None and monotonic() >= deadline:
-        raise _Limit("time limit")
-
-
-def _deadline(time_limit):
-    if time_limit is None:
-        return None
-    if type(time_limit) not in (int, float) or not isfinite(time_limit) or time_limit < 0:
-        raise ValueError("time_limit must be finite and nonnegative")
-    return monotonic() + time_limit
 
 
 def _config(scope):
@@ -57,17 +48,6 @@ def _sat_config(scope):
                    for name, value in scope.items())):
         raise ValueError("invalid weighted SAT limits")
     return scope
-
-
-def _anchors(case, anchors):
-    if anchors is None:
-        return case.events
-    if type(anchors) not in (tuple, list) or not anchors:
-        raise ValueError("anchors must be a nonempty list of full support outcomes")
-    keys = tuple(_vector(event, len(case.cards)) for event in anchors)
-    if len(set(keys)) != len(keys) or not set(keys) <= set(case.events):
-        raise ValueError("anchors must be distinct full support outcomes")
-    return tuple(sorted(keys))
 
 
 def _forbidden(case, outcomes):
@@ -268,15 +248,6 @@ def _numpy():
     return numpy
 
 
-def _scoring_scale(denominators):
-    scale = 1
-    for denominator in denominators:
-        scale = lcm(scale, denominator)
-        if scale.bit_length() > 512:
-            raise _Limit("exact scoring denominator limit")
-    return scale
-
-
 def _integer_score(charges, mult):
     active = tuple((i, c / mult[i]) for i, c in enumerate(charges) if c)
     scale = _scoring_scale(value.denominator for _, value in active)
@@ -453,7 +424,7 @@ def _enumerate_cover(model, deadline):
 
 
 def _sat_cover(model, scope, limits, deadline):
-    from ._weighted_sat import separate
+    from ._guarantee_sat import separate
 
     charges, rho = _equal_charges(model)
     counter, proof = separate(model, charges, rho, deadline, limits)
@@ -475,7 +446,7 @@ def _sat_cover(model, scope, limits, deadline):
     try:
         search = None
         if model.table_count > 65_536:
-            from ._weighted_search import ResponseSearch
+            from ._guarantee_search import ResponseSearch
             search = ResponseSearch.build(model, scope["max_matrix_entries"], deadline, np)
         for _ in range(limits["max_iterations"]):
             _tick(deadline)
@@ -530,7 +501,7 @@ def _sat_cover(model, scope, limits, deadline):
     return None, (charges, rho, mixture, proof)
 
 
-def discover_weighted_cover(
+def fit_guarantee(
     case, *, anchors=None, forbidden=None, backend="enumerate", max_tables=262_144,
     max_worlds=4_096, max_entries=4_096, max_rows=512, max_matrix_entries=8_000_000,
     max_iterations=128, max_clauses=500_000, max_proof_literals=2_000_000, time_limit=None,
@@ -543,11 +514,10 @@ def discover_weighted_cover(
     limits = _sat_config({"max_iterations": max_iterations, "max_clauses": max_clauses,
                           "max_proof_literals": max_proof_literals})
     deadline = _deadline(time_limit)
-    anchors = _anchors(case, anchors)
+    anchors = select_anchors(case, anchors)
     forbidden = _forbidden(case, forbidden)
-    result = {"kind": _KIND, "version": 2, "case_fingerprint": case.fingerprint,
-              "anchors": [list(event) for event in anchors], "scope": scope,
-              "forbidden": [list(event) for event in forbidden] if forbidden is not None else None}
+    evidence = {"anchors": [list(event) for event in anchors], "scope": scope,
+                "forbidden": [list(event) for event in forbidden] if forbidden is not None else None}
     try:
         if backend != "sat":
             try:
@@ -557,32 +527,35 @@ def discover_weighted_cover(
                 if backend != "auto":
                     raise
                 backend = "sat"
-        result["backend"] = backend
+        evidence["backend"] = backend
         if backend == "sat":
-            result["sat_limits"] = limits
+            evidence["sat_limits"] = limits
             model = _Tables(case, anchors, scope, deadline, forbidden=forbidden, enumerate_all=False)
         if not model.rows:
-            avoid, evidence = 0, None
+            avoid, solution = 0, None
         elif backend == "sat":
-            avoid, evidence = _sat_cover(model, scope, limits, deadline)
+            avoid, solution = _sat_cover(model, scope, limits, deadline)
         else:
-            avoid, evidence = _enumerate_cover(model, deadline)
+            avoid, solution = _enumerate_cover(model, deadline)
         if avoid is not None:
-            return result | {"status": "unknown", "reason": "an anchored table avoids all forbidden outcomes",
-                             "avoiding_table": avoid}
+            return envelope(case, _GOAL, _METHOD, status="unknown",
+                            reason="an anchored table avoids all forbidden outcomes",
+                            evidence={**evidence, "avoiding_table": avoid})
     except (_Limit, MemoryError, ImportError) as error:
-        return result | {"status": "unknown", "reason": str(error) or "memory limit"}
+        return envelope(case, _GOAL, _METHOD, status="unknown",
+                        reason=str(error) or "memory limit", evidence=evidence)
 
-    charges, rho, mixture, proof = evidence
+    charges, rho, mixture, proof = solution
     if proof is not None:
-        result["rup"] = proof
-    return result | {
-        "status": "witness", "rho": str(rho), "optimal": mixture is not None,
+        evidence["rup"] = proof
+    evidence.update({
+        "rho": str(rho), "optimal": mixture is not None,
         "mixture": [[i, x] for i, x in mixture] if mixture is not None else [],
         "charges": [{"pattern": list(pattern), "event": list(event), "weight": str(c)}
                     for (pattern, event), c in zip(model.rows, charges, strict=True) if c],
-        "inequality": _inequality(anchors, model.rows, charges, rho),
-    }
+    })
+    return envelope(case, _GOAL, _METHOD, evidence=evidence,
+                    inequality=_inequality(anchors, model.rows, charges, rho))
 
 
 def _check_mix(model, mixture, rho, deadline):
@@ -608,62 +581,65 @@ def _check_mix(model, mixture, rho, deadline):
     return total == 1 and all(c <= rho * m for c, m in zip(charges, model.multiplicity, strict=True))
 
 
-def _receipt_model(case, cert, deadline):
-    if (type(cert) is not dict or cert.get("kind") != _KIND
-            or type(cert.get("version")) is not int or cert["version"] not in (1, 2)
-            or not case.matches_fingerprint(cert.get("case_fingerprint"))):
-        raise ValueError("invalid weighted receipt")
-    scope = _config(cert["scope"])
-    anchors = _anchors(case, cert["anchors"])
-    if cert["anchors"] != [list(event) for event in anchors]:
+def _receipt_evidence(case, cert):
+    if (type(cert) is not dict or cert.get("format") != FORMAT
+            or cert.get("goal") != _GOAL or cert.get("method") != _METHOD
+            or cert.get("fingerprint") != case.fingerprint or type(cert.get("evidence")) is not dict):
+        raise ValueError("invalid anchor-guarantee certificate")
+    return cert["evidence"]
+
+
+def _evidence_model(case, evidence, deadline):
+    scope = _config(evidence["scope"])
+    anchors = select_anchors(case, evidence["anchors"])
+    if evidence["anchors"] != [list(event) for event in anchors]:
         raise ValueError("noncanonical anchors")
-    if cert["version"] == 1:
-        if {"backend", "forbidden", "sat_limits", "rup"} & cert.keys():
-            raise ValueError("invalid legacy weighted receipt")
-        return anchors, _Tables(case, anchors, scope, deadline), None
-    data = cert["forbidden"]
+    data = evidence["forbidden"]
     forbidden = _forbidden(case, data)
     if forbidden is not None and data != [list(event) for event in forbidden]:
         raise ValueError("noncanonical forbidden events")
-    backend = cert["backend"]
+    backend = evidence["backend"]
     if backend not in ("enumerate", "sat"):
         raise ValueError("invalid weighted backend")
-    limits = _sat_config(cert["sat_limits"]) if backend == "sat" else None
-    if backend == "enumerate" and ("rup" in cert or "sat_limits" in cert):
+    limits = _sat_config(evidence["sat_limits"]) if backend == "sat" else None
+    if backend == "enumerate" and ("rup" in evidence or "sat_limits" in evidence):
         raise ValueError("enumerated receipts cannot name SAT evidence")
     return anchors, _Tables(case, anchors, scope, deadline, forbidden=forbidden,
                             enumerate_all=limits is None), limits
 
 
-def verify_weighted_avoidance(case, cert, *, time_limit=None):
+def verify_avoidance(case, cert, *, time_limit=None):
     """Check the table proving guaranteed charge zero for the stated rows."""
     deadline = _deadline(time_limit)
     try:
-        if cert["status"] != "unknown" or cert["version"] != 2:
+        if cert["status"] != "unknown":
             return False
-        _, model, _ = _receipt_model(case, cert, deadline)
-        return not any(model.counts(cert["avoiding_table"]))
+        evidence = _receipt_evidence(case, cert)
+        _, model, _ = _evidence_model(case, evidence, deadline)
+        return not any(model.counts(evidence["avoiding_table"]))
     except (_Limit, MemoryError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
         return False
 
 
-def weighted_tables(case, cert):
+def guarantee_tables(case, cert):
     """Decode a checked receipt's table mixture in shared per-node context order."""
-    _, model, _ = _receipt_model(case, cert, None)
-    if "avoiding_table" in cert:
-        return [(model.decode(cert["avoiding_table"]), Fraction(1))]
-    return [(model.decode(index), _rational(weight)) for index, weight in cert["mixture"]]
+    evidence = _receipt_evidence(case, cert)
+    _, model, _ = _evidence_model(case, evidence, None)
+    if "avoiding_table" in evidence:
+        return [(model.decode(evidence["avoiding_table"]), Fraction(1))]
+    return [(model.decode(index), _rational(weight)) for index, weight in evidence["mixture"]]
 
 
-def verify_weighted_cover(case, cert, *, time_limit=None):
+def verify_guarantee(case, cert, *, time_limit=None):
     """Check certificate syntax, exact coverage, its observable lift and any optimum."""
     deadline = _deadline(time_limit)
     try:
         if cert["status"] != "witness":
             return False
-        anchors, model, limits = _receipt_model(case, cert, deadline)
+        evidence = _receipt_evidence(case, cert)
+        anchors, model, limits = _evidence_model(case, evidence, deadline)
         charges = [Fraction(0)] * len(model.rows)
-        data = cert["charges"]
+        data = evidence["charges"]
         if type(data) is not list or not 1 <= len(data) <= len(charges):
             return False
         previous = -1
@@ -679,7 +655,7 @@ def verify_weighted_cover(case, cert, *, time_limit=None):
                 return False
             charges[index] = weight
             previous = index
-        rho = _rational(cert["rho"])
+        rho = _rational(evidence["rho"])
         # Bound denominator growth before summing user-supplied charges.
         _scoring_scale(c.denominator for c in charges)
         if not 0 < rho <= sum(charges) <= 1:
@@ -687,16 +663,16 @@ def verify_weighted_cover(case, cert, *, time_limit=None):
         expected = _inequality(anchors, model.rows, charges, rho)
         if json.dumps(cert["inequality"], sort_keys=True) != json.dumps(expected, sort_keys=True):
             return False
-        if type(cert["optimal"]) is not bool or type(cert["mixture"]) is not list:
+        if type(evidence["optimal"]) is not bool or type(evidence["mixture"]) is not list:
             return False
-        if cert["optimal"]:
-            if not _check_mix(model, cert["mixture"], rho, deadline):
+        if evidence["optimal"]:
+            if not _check_mix(model, evidence["mixture"], rho, deadline):
                 return False
-        elif cert["mixture"]:
+        elif evidence["mixture"]:
             return False
         if limits is not None:
-            from ._weighted_sat import verify
-            return verify(model, charges, rho, cert["rup"], deadline, limits)
+            from ._guarantee_sat import verify
+            return verify(model, charges, rho, evidence["rup"], deadline, limits)
         np = _numpy()
         batches = (batch for _, batch in model.batches(deadline, np))
         return _min_score(batches, charges, model.multiplicity, deadline, np) >= rho

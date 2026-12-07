@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from classical_supports._cover_ir import Layout
-from classical_supports.covers import discover_cover, verify_cover
+from classical_supports.witness.layout import Layout
+from classical_supports import discover_witness, verify
 from classical_supports.model import Case
 from classical_supports.probability import evaluate_inequality, noisy_support
 
@@ -20,11 +20,11 @@ def load(name):
 
 def test_rediscover_spiral_without_root_or_premises():
     case = load('triangle-w')
-    pure = discover_cover(case)
-    noisy = discover_cover(case, target=noisy_support(case, '1/10'))
+    pure = discover_witness(case)
+    noisy = discover_witness(case, target=noisy_support(case, '1/10'))
     assert pure['inequality'] == noisy['inequality']
     assert pure['gap'] == '1/27' and noisy['gap'] == '33/8000'
-    assert verify_cover(case, json.loads(json.dumps(noisy)))
+    assert verify(case, json.loads(json.dumps(noisy)))
     one = lambda n: [[n, 1]]
     eq43 = {
         'lhs': [['1', [one(0), one(1), one(2)]]],
@@ -42,17 +42,17 @@ def test_rediscover_spiral_without_root_or_premises():
 
 def test_directed_consistency_needed_in_instrumental():
     case = load('instrumental')
-    receipt = discover_cover(case)
+    receipt = discover_witness(case)
     assert receipt['status'] == 'witness'
-    assert '"conflict"' in json.dumps(receipt['proof'])
-    assert verify_cover(case, receipt)
+    assert '"conflict"' in json.dumps(receipt['evidence']['proof'])
+    assert verify(case, receipt)
     def break_conflict(tree):
         if 'conflict' in tree:
             tree['conflict'][1] = tree['conflict'][0]
             return True
         return any(break_conflict(c) for c in tree.get('children', []))
-    assert break_conflict(receipt['proof'])
-    assert not verify_cover(case, receipt)
+    assert break_conflict(receipt['evidence']['proof'])
+    assert not verify(case, receipt)
 
 
 def test_independent_sources_can_be_read_as_one_observed_joint():
@@ -60,43 +60,44 @@ def test_independent_sources_can_be_read_as_one_observed_joint():
     layout = Layout(case)
     event = ((layout.site(0, (0, 1)), 0), (layout.site(1, (0, 1)), 1))
     assert set(layout.interpretations(event)) == {(((0, 0), (1, 1)),), (((0, 0),), ((1, 1),))}
-    receipt = discover_cover(case, search='best', target=noisy_support(case, '1/10'))
+    receipt = discover_witness(case, search='best', target=noisy_support(case, '1/10'))
     assert receipt['gap'] == '9/40'
-    assert verify_cover(case, receipt)
+    assert verify(case, receipt)
 
 
 def test_nonbinary_integer_outcomes_and_projection():
     c = Case.from_graph(["A", "B"], events=[(0, 0), (1, 1), (2, 2)])
-    witness = discover_cover(c)
-    assert verify_cover(c, witness)
+    witness = discover_witness(c)
+    assert verify(c, witness)
     assert witness['status'] == 'witness'
 
 
-@pytest.mark.parametrize('field', ['gap', 'rhs', 'target', 'case_fingerprint', 'conclusions',
-                                   'proof', 'inequality', 'antecedent', 'scope'])
+@pytest.mark.parametrize('field', ['gap', 'rhs', 'target', 'fingerprint', 'conclusions',
+                                   'proof', 'inequality', 'antecedent', 'method'])
 def test_reject_mutations(field):
     c = load('triangle-w')
-    r = deepcopy(discover_cover(c))
+    r = deepcopy(discover_witness(c))
+    obj = r["evidence"] if field in ("conclusions", "proof", "antecedent") else r
     if field == 'conclusions':
-        r[field].pop()
+        obj[field].pop()
     elif field == 'proof':
-        r[field]['children'].pop()
+        obj[field]['children'].pop()
     elif field == 'antecedent':
-        r[field]['factors'] = [[[0, 1], [1, 1], [2, 1]]]
+        obj[field]['factors'] = [[[0, 1], [1, 1], [2, 1]]]
     elif field == 'inequality':
-        r[field]['lhs'][0][0] = '2'
+        obj[field]['lhs'][0][0] = '2'
     else:
-        r[field] = 'bad'
-    assert not verify_cover(c, r)
+        obj[field] = 'bad'
+    assert not verify(c, r)
 
 
 def test_honest_budgets_and_compatible_support():
     c = load('triangle-w')
-    receipt = discover_cover(c, max_assignments=0)
+    receipt = discover_witness(c, max_assignments=0)
     assert receipt['status'] == 'unknown' and 'max_assignments' in receipt['search']['limits_reached']
-    receipt = discover_cover(c, max_layouts=0)
+    receipt = discover_witness(c, max_layouts=0)
     assert receipt['status'] == 'unknown' and 'max_layouts' in receipt['search']['limits_reached']
-    assert discover_cover(load('triangle-w-vacuum'))['status'] == 'unknown'
-    assert not verify_cover(c, receipt)
+    assert discover_witness(load('triangle-w-vacuum'))['status'] == 'unknown'
+    assert not verify(c, receipt)
     with pytest.raises(ValueError):
-        discover_cover(c, target=[F(1, 3)])
+        discover_witness(c, target=[F(1, 3)])

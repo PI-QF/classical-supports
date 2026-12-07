@@ -4,37 +4,35 @@ A Fraser obstruction identifies complete supported outcomes that cannot occur on
 
 ## Build a witness
 
-Install the optional numerical optimizer with `python -m pip install -e '.[witness]'`. From the repository root:
+Install the optional numerical optimizer with `python -m pip install -e '.[witness]'`. Request the `anchor_guarantee` goal to use the weighted method.
 
 ~~~sh
-classical-supports weighted examples/triangle-w.json -o triangle-w-weighted-proof.json
+classical-supports witness examples/triangle-w.json --goal anchor_guarantee -o triangle-w-weighted-proof.json
 classical-supports verify examples/triangle-w.json triangle-w-weighted-proof.json
 classical-supports evaluate examples/triangle-w.json triangle-w-weighted-proof.json --noise 1/20
 ~~~
-
-The CLI uses the entire support as anchors. The equivalent Python workflow also exposes a subset option.
 
 ~~~python
 import json
 from pathlib import Path
 
-from classical_supports.model import Case
-from classical_supports.probability import evaluate_inequality, named_inequality, noisy_support
-from classical_supports.weighted import discover_weighted_cover, verify_weighted_cover
+from classical_supports import (
+    Case, discover_witness, evaluate_inequality, named_inequality, noisy_support, verify,
+)
 
 case = Case.from_json(Path("examples/triangle-w.json").read_text())
-certificate = discover_weighted_cover(case)
+certificate = discover_witness(case, goal="anchor_guarantee")
 assert certificate["status"] == "witness"
-assert certificate["rho"] == "2/57"
-assert certificate["optimal"]
-assert verify_weighted_cover(case, certificate)
+assert certificate["evidence"]["rho"] == "2/57"
+assert certificate["evidence"]["optimal"]
+assert verify(case, certificate)
 
 print(named_inequality(case, certificate["inequality"]))
 print(evaluate_inequality(case, certificate["inequality"], noisy_support(case, "1/20")))
 Path("triangle-w-weighted-proof.json").write_text(json.dumps(certificate, indent=2) + "\n")
 ~~~
 
-By default, all support events serve as anchors. Pass `anchors=` with a list of distinct encoded events to fix a subset. The routine orders the list canonically and leaves every event in the original support allowed on recombinations. To find a smaller refuting subset, run the [anchor search](../classical_supports/anchors.py) and pass its refutation's `required` events. Pass `forbidden=` with distinct full outcomes outside the support to restrict the charged rows. A reported `unknown` may carry an `avoiding_table` that realizes the selected anchors and avoids all selected forbidden occurrences. The helper `verify_weighted_avoidance` checks that table independently.
+By default, all support events serve as anchors. Pass `anchors=` with a list of distinct encoded events to fix a subset. The routine orders the list canonically and leaves every event in the original support allowed on recombinations. To find a smaller refuting subset, use the [anchor search](witnesses.md) and pass the `required` events from `evidence.refutation`. Pass `forbidden=` with distinct full outcomes outside the support to restrict the charged rows. An `unknown` result may provide `evidence.avoiding_table`, a table that realizes the selected anchors and avoids every selected forbidden occurrence.
 
 ## Count occurrences and optimize the budget
 
@@ -62,15 +60,15 @@ With uniform W mixed with a fraction $\epsilon$ of uniform noise on eight outcom
 
 ## Replay and limits
 
-A weighted certificate records the positive charges, the guaranteed charge $\rho$, the case fingerprint, the anchors, and the normalized observable inequality. Replay reconstructs the observable inequality from those charges and checks the guaranteed charge with exact integer arithmetic. Older version-1 enumeration receipts remain replayable.
+The witness envelope records the case fingerprint and the normalized observable inequality. Its evidence records the positive charges, the guaranteed charge $\rho$, and the anchors. Replay reconstructs the observable inequality from those charges and checks the guaranteed charge with exact integer arithmetic.
 
 An optimum additionally has a rational probability mixture of anchored tables for which every row mean is at most $\rho$. Any admissible charge vector has mean charge at most $\rho$ on this mixture, so its minimum over tables is also at most $\rho$. Replay recomputes each mixture table and checks this separate bound. A table is encoded by its mixed-radix index in the free response slots after fixing the diagonals.
 
-SciPy proposes charges and table weights by solving on a subset of table-count profiles, then adding profiles that cost less than the proposed floor. Without SciPy, discovery checks an equal charge for each indexed forbidden occurrence. A positive floor with an unavailable exact upper certificate is returned with `optimal: false`.
+SciPy proposes charges and table weights by solving on a subset of table-count profiles, then adding profiles that cost less than the proposed floor. Without SciPy, discovery checks an equal charge for each indexed forbidden occurrence. When only a positive floor has been verified, `evidence.optimal` is false.
 
-- The default `backend="enumerate"` checks every anchored table. NumPy accelerates batching when available. `max_tables` and `max_matrix_entries` cap that enumeration. The default table limit of 262,144 includes the W example.
+- `backend="enumerate"` checks every anchored table. NumPy accelerates batching when available. `max_tables` and `max_matrix_entries` cap that enumeration. The default table limit of 262,144 includes the W example.
 - `backend="sat"` searches for a table whose exact charge falls strictly below the proposed guarantee. PySAT solves a Boolean circuit for that integer threshold. A refutation in reverse unit propagation (RUP) establishes that no such table exists. Replay reconstructs the circuit and checks the proof with the standard library. Set `max_iterations`, `max_clauses`, and `max_proof_literals` to bound this backend.
-- `backend="auto"` uses enumeration within its limits and otherwise tries the SAT backend.
+- The default `backend="auto"` uses enumeration within its limits and otherwise tries the SAT backend.
 
 Both paths enforce `max_worlds`, `max_entries`, and `max_rows`. The optional `time_limit` gives a wall-time budget in seconds, checked during search and replay. A previously verified witness remains available if coefficient optimization reaches a limit.
 

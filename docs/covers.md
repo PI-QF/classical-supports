@@ -1,64 +1,51 @@
-# Projected branch covers
+# Indexed events and fractional covers
 
-The branch search derives probability inequalities for a classical DAG with independent latent sources, finite observed alphabets and deterministic local responses. A certificate compares the probability of a required event with the sum of probabilities of events that cover it. Each term is an observed marginal or a product of marginals on independent source draws. The inequality then applies to every classical distribution for the graph, including distributions giving positive mass to the support's forbidden events.
+The `witness` command builds a finite system of named evaluations of the graph. A site identifies an observed device and one integer copy label for each independent source in its observed ancestry. Its observed parents use those same labels restricted to their own ancestry. A candidate layout includes all the parent sites it needs.
 
-```python
-from pathlib import Path
-from classical_supports.covers import discover_cover, verify_cover
-from classical_supports.model import Case
-from classical_supports.probability import named_inequality, noisy_support
+## From sites to measurable prices
 
-case = Case.from_json(Path("examples/triangle-w.json").read_text())
-result = discover_cover(case, target=noisy_support(case, "1/10"))
-assert result["status"] == "witness" and verify_cover(case, result)
-print(named_inequality(case, result["inequality"]))
-print(result["lhs"], result["rhs"], result["gap"])
-```
+An indexed event specifies outcomes at some of the sites. It has an observed marginal as its probability if one assignment of the original sources' copy labels realizes all those sites, with at most one occurrence of each observed variable. Several such groups can be priced as a product when they use disjoint labeled source draws. For example, a fresh $C$ observation independent of an $AB$ pair gives the price $p_{AB}(11)p_C(1)$. The implementation enumerates all physical factorizations. The same event on independent $A$ and $B$ can have both a two-marginal product price and a joint-marginal price.
 
-The default target is uniform on the supplied support. A custom target supplies one exact rational mass per complete observed event in lexicographic alphabet order, with the last variable varying fastest. Pass a list of integers, fraction strings or `Fraction` objects. A witness requires a strictly positive target gap as well as a positive antecedent and vanishing conclusions on the specified support. An `unknown` result means that the bounded search found no such witness. Compatibility has its own decision API.
+A root is obtained from distinct supported full events on independent diagonal runs. Each run may retain a subset of its coordinates. The observable factorization originally chosen for the root is preserved when copy labels are compacted independently at every source. Candidate conclusions have at least one marginal that vanishes on the input support. The generated inequality applies to every classical law on the graph, since the proof tests every admissible deterministic response assignment.
 
-## Source draws, marginals and directed arrows
+On a parent-closed layout an assignment is admissible precisely when equal local inputs give equal outputs. Local inputs consist of the direct hidden copy labels and the *realized outcomes* of direct observed parents. Every assignment passing these checks defines a consistent partial response function for each device. Arbitrary outputs can fill in unreachable entries. [Indexed model and pool generation](../classical_supports/witness/problem.py)
 
-The search starts with distinct supported events on separate draws of all sources. It projects each event onto a nonempty selection of its observed coordinates. A named site stores a node and a label for every source in its observed ancestry. When evaluating an observed parent, its site uses the child's labels restricted to the parent's ancestral sources.
+## Charge a unit, a fraction or a placement average
 
-To form a branch layout, the search combines the projected antecedent sites with each entire recombined original world available from their labels. For a source absent from the antecedent it uses a single reference draw. It also tries the joint set of these sites when small enough. The search closes each layout under observed parents. Consequently it can compare evaluations of the same response function on equal direct inputs, even when their full ancestral label tuples differ.
+Write $t$ for an admissible assignment and $r$ for one indexed event. For a single placement, $a_r(t)$ is one when $r$ holds and zero otherwise. For a pooled event, generate all its distinct images $O_r$ under permutations of copy labels within each source that preserve the named layout. Use the fraction of these images that hold,
 
-A set of outcomes is measurable as an ordinary marginal whenever a single choice of labels for the original sources realizes it. Sets of outcomes using disjoint labeled draws have independent probabilities. For each candidate event, the search considers all ways to group source-connected components into observable marginals. For example, two nodes on independent sources admit both the product of two singleton probabilities and their joint observed marginal; this permits the search to derive an independence inequality directly. A component using inconsistent labels of the same original source cannot be one observable marginal.
+$$a_r(t)=\frac{1}{|O_r|}\sum_{u\in O_r}{\bf1}\{t\text{ realizes }u\}.$$
 
-## Finding and checking a cover
+The full two-copy triangle permits eight independent relabelings. Different events can have different numbers of distinct images. The event's denominator is its own orbit size. This averaging preserves its probability even if several images can occur together. Only copy labels move. Observed parties and outcome labels keep their identities.
 
-For each antecedent and layout, enumerate the assignments extending the antecedent. Discard an assignment only if it gives different outputs for the same node, the same direct labeled source inputs and the same observed parent values. The resulting table constraints impose no support zeros. Generate candidate conclusions that agree with the antecedent on shared sites and have at least one observed marginal absent from the supplied support. Each conclusion covers the assignments on which all of its literals hold.
+Let $R$ be the root and $r_1,\ldots,r_m$ the support-zero candidates with physical prices $q_1,\ldots,q_m$. A fractional certificate supplies nonnegative rational charges $c_j$ such that
 
-The cost of a conclusion is its rational probability at the target. Two conclusions with identical coverage can have different observable costs. Keep the cheaper one. Equal costs are compared after mixing the target with one tenth of the uniform distribution, which distinguishes decaying terms even at an exact-support target. The set-cover solver first takes a feasible greedy cover, then uses bounded dynamic programming to reduce its cost. It branches on the still-uncovered assignment with the fewest candidate conclusions. Cylinders used on several branches contribute only once.
+$$\sum_{j=1}^m c_j a_{r_j}(t)\ \ge\ a_R(t)\qquad\text{for every admissible }t.$$
 
-The receipt lists the antecedent, indexed conclusions, their physical factorizations and a branching proof. A decision node gives the observed variable and its ancestral source draw labels. Its children follow integer outcomes in ascending order. A leaf either identifies an implied conclusion or lists two assigned sites that disagree on identical direct inputs. Such a disagreement is impossible for a deterministic response. Replay checks every child, identifies each factorization from the graph, regenerates the observable inequality, and recomputes the exact target probabilities. Branch assumptions establish which conclusion holds; the charged probability of that conclusion is unconditional.
+Taking expectations gives $P(R)\le\sum_j c_jq_j$. For a single placement only the assignments realizing the root can have positive demand. In pooled mode the representative root may fail even as another root image holds, so every assignment with positive pooled root count must be tested. If each qualifying assignment realizes two charged events, a charge of $1/2$ per event suffices. The full program lets each event carry its own charge.
 
-`search="first"` stops at the first verified positive gap. `search="best"` returns the largest gap among covers the bounded search obtains. Every receipt states the limited scope. Search diagnostics describe runtime exploration and are separate from the independently checked mathematical proof. Increasing a budget can expose a new antecedent, a new layout or a cheaper cover. No receipt asserts global optimality. The default integer-cover search covers one antecedent at a time. The optional weighted search optimizes complete forbidden placements for a fixed anchor set.
+A readable proof uses unit charges and a branch tree. Each leaf proves a selected conclusion or a local response contradiction. The search merges equal coverage masks by cost and uses greedy selection with a bounded dynamic program. Its deterministic tie breaker revisits equal costs at a slightly smoothed target. The construction checks the entire tree; bounded search can leave a cheaper tree undiscovered.
 
-| Option | Default | Search bound |
-| --- | ---: | --- |
-| `max_anchors` | 3 | distinct positive worlds |
-| `max_root_literals` | 3 | total retained anchor outputs |
-| `max_roots` | 90 | antecedents, with a quota by anchor count |
-| `max_proposals` | 10,000 | projected root candidates examined, including duplicates |
-| `max_worlds` | 32 | recombined source tuples per antecedent |
-| `max_layout_sites` | 9 | named outputs including directed predecessors |
-| `max_layouts` | 180 | attempted antecedent/layout pairs |
-| `max_assignments` | 512 | possible completions before functional consistency |
-| `max_cylinder` | 4 | literals per candidate conclusion |
-| `max_candidates` | 3,000 | conclusion assignments examined per layout |
-| `max_interpretations` | 6,000 | candidate factorizations examined per layout |
-| `max_states` | 200 | dynamic-programming states per cover |
-| `max_outcomes` | 65,536 | joint observed outcomes for dense scoring |
+## The fitted objective and its certificate
 
-The exact set-cover search is attempted for fewer than 500 consistent completions. Above that limit the greedy cover remains available. The layout and root generators are deliberately finite and do not enumerate all inflations at a given order.
+For a supplied target $P$, the `target_gap` goal minimizes $\sum_j c_jq_j(P)$ subject to the pointwise constraints above. For a fixed root its left side is constant, so this maximizes the target gap. With `--goal target_gap --noise 1/10`, the target is the specified mixture of uniform support and uniform noise. An explicit `--target` file supplies the dense joint probabilities in lexicographic order.
 
-## Triangle W benchmark
+The `white_noise` goal fits at one or more trial distributions and compares the **first loss of strict violation** for the resulting inequalities. The verifier substitutes affine marginal probabilities, builds the gap polynomial in exact rational arithmetic and isolates its first zero on $[0,1]$. A zero can end the initial interval of strict violation even if the polynomial later becomes positive again. The default probes are $1/8,1/4,1/2$. Giving `--noise-levels` selects others. A finite probe search certifies each winning crossing and compares the candidates it actually fitted.
 
-From the three events of W the default procedure chooses the three independently sampled one-valued outputs. It recovers
+The enumeration backend checks all admissible assignments within its table budget. The SAT backend searches for an assignment whose covered fraction is strictly smaller than its root fraction. A final checked refutation excludes every such assignment. When the receipt also proves optimality at the displayed target, it gives nonnegative assignment prices $y_t$ satisfying
 
-```text
-pA(1) pB(1) pC(1) ≤ pAB(11) pC(1) + pBC(11) pA(1) + pAC(11) pB(1) + pABC(000).
-```
+$$\sum_t y_t a_{r_j}(t)\le q_j(P)\quad\text{for each }j,
+\qquad\sum_t y_t a_R(t)=\sum_j c_jq_j(P).$$
 
-This is the observable form of the Spiral bound. For uniform W mixed with a fraction e of uniform noise, its gap is (e³ − 21e² − 69e + 8)/216. It is positive below the unique root 0.1121354831… in [0,1]. At e = 1/10 the exact gap is 33/8000. The search takes the graph, support and target as inputs. Its layout, pivot, forbidden marginals and independent singleton extensions are discovered from those inputs. The independent-bits and instrumental examples use the same search; the latter requires a leaf that compares identical local inputs in different ancestral worlds. [Wolfe, Spekkens and Fritz, Eqs. (40)–(43) and (63)–(64)](https://arxiv.org/abs/1609.00672)
+The first inequalities give a lower bound for every feasible cover. Equality establishes the minimum cost for the displayed root, finite pool and fitting target. Other roots, larger copy grids, other observable terms or other trial noise levels define different searches. A witness without this dual certificate still has its coverage checked. A budget-limited `unknown` leaves the existence of a witness open. [Fractional fitting and verification](../classical_supports/witness/fitting.py)
+
+## Choosing the search
+
+| Goal | Quantity or artifact requested |
+| --- | --- |
+| `readable` | A short verified unit cover with a branch tree. `--from-refutation` uses indexed cuts for complete-event anchors. |
+| `target_gap` | A projected-root fractional inequality fitted at an explicit target. |
+| `white_noise` | The best initial white-noise tolerance among the candidate inequalities fitted at the selected probes. |
+| `anchor_guarantee` | The largest guaranteed forbidden charge under a unit budget for fixed complete-event anchors. |
+
+The default fractional search compacts source labels separately before constructing the layout. It tries the complete smallest grid first when it fits. Its W example uses 12 sites and six-literal conclusions. A single placement has 512 root completions. The pooled case starts from all 4,096 binary site assignments. Larger layouts can exhaust the assignment, clause, candidate or permutation budgets. Search diagnostics record which bounds were reached. A target fit can also be restricted to intact anchors with `--intact-anchors`. [Worked examples and four replayable W thresholds](witnesses.md) · [Full-anchor guarantee and its normalization](weighted.md)

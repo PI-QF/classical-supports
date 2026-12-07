@@ -2,6 +2,8 @@
 
 The benchmark compares complete observational support decisions on the same typed graphs and supports. It runs both package modes with eager and lazy cuts, the pinned QuantPossblCausInf implementation, the eager mDAG-analysis encoding, and the original Fraser C DIMACS generator on its audited fragment. An optional run compares district blockers with lazy and eager cuts on the same district grid. Each conclusive row includes a checked model or refutation.
 
+The benchmark constructs numeric cases with explicit cardinalities so that unused levels stay in the comparison. Each reference adapter translates that common case into the corresponding implementation's input.
+
 ## Reproduce
 
 Run from the repository root on Linux with Python 3.12, Git and GCC. The extra packages below are for the reference measurements and do not change the install requirements of `classical-supports`.
@@ -128,4 +130,4 @@ For three pairs, the blocker representation uses 68 fiber clauses where the dist
 
 ## Witness extraction measurements
 
-On triangle W, a warm integral-cover search at uniform-noise fraction `1/10` took 5.16 ms and separate replay took 0.52 ms. It returned the four-term Spiral cover with exact violation gap `33/8000`. The reference SAT decisions in the preceding table answer the support question. The projected branch search additionally constructs and verifies the observable probability bound. To time discovery and replay, call `discover_cover(case, target=noisy_support(case, "1/10"))` and `verify_cover(case, receipt)` separately; the reported medians use three measured trials after one warm-up. [Integral cover scope](covers.md)
+On triangle W, the readable search returned the four-term Spiral cover with gap `33/8000` at 10% uniform noise. On the implementation host the median was 3.44 ms for discovery and 0.47 ms for replay, over seven measured trials after one warm-up. To reproduce the measurement, time `discover_witness(case, target=noisy_support(case, "1/10"))` and `verify(case, receipt)` separately. [Search and replay scope](covers.md)

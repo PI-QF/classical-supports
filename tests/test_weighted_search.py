@@ -5,10 +5,10 @@ from time import monotonic
 import numpy as np
 import pytest
 
-from classical_supports import Case, discover_weighted_cover, verify_weighted_cover
-from classical_supports._weighted_search import ResponseSearch
+from classical_supports import Case
+from classical_supports.witness._guarantee_search import ResponseSearch
 from classical_supports.decision import _Limit
-from classical_supports.weighted import _Tables, _LIMITS
+from classical_supports.witness.guarantee import _Tables, _LIMITS, fit_guarantee, verify_guarantee
 
 
 def test_mixed_radix_search_matches_independent_directed_table_counts():
@@ -40,6 +40,6 @@ def test_conditioned_square_361_exact_saddle_point():
         events=[e for e in product(range(2), repeat=4) if e not in forbidden],
     )
     anchors = [(0, 0, 0, 1), (0, 0, 1, 0), (1, 1, 0, 0)]
-    receipt = discover_weighted_cover(case, anchors=anchors, backend='sat')
-    assert receipt['rho'] == '25/1356' and receipt['optimal']
-    assert verify_weighted_cover(case, receipt)
+    receipt = fit_guarantee(case, anchors=anchors, backend='sat')
+    assert receipt['evidence']['rho'] == '25/1356' and receipt['evidence']['optimal']
+    assert verify_guarantee(case, receipt)

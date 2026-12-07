@@ -27,6 +27,14 @@ class _Limit(Exception):
     pass
 
 
+def _deadline(seconds, name="time_limit"):
+    if seconds is None:
+        return None
+    if type(seconds) not in (int, float) or not isfinite(seconds) or seconds < 0:
+        raise ValueError(f"{name} must be finite and nonnegative")
+    return monotonic() + seconds
+
+
 def _tick(deadline):
     if deadline is not None and monotonic() >= deadline:
         raise _Limit("timeout")
@@ -218,8 +226,6 @@ def _search(case, *, certificate, mode, strategy, required, minimize_cuts, max_w
         raise ValueError("district blockers use dense response indexing")
     if scan_backend not in ("auto", "python", "numba"):
         raise ValueError("expected auto/python/numba scan backend")
-    if mode == "uncompressed":
-        mode = "fraser"
     if mode not in ("fraser", "district") or strategy not in ("lazy", "eager", "blockers"):
         raise ValueError("expected fraser/district mode and lazy/eager/blockers strategy")
     for value, name in ((max_worlds, "max_worlds"), (max_entries, "max_entries"),
@@ -228,10 +234,7 @@ def _search(case, *, certificate, mode, strategy, required, minimize_cuts, max_w
         _natural(value, name)
     if not batch_size:
         raise ValueError("batch_size must be positive")
-    if timeout is not None and (type(timeout) not in (float, int) or
-                                not isfinite(timeout) or timeout < 0):
-        raise ValueError("timeout must be finite and nonnegative")
-    deadline = None if timeout is None else monotonic() + timeout
+    deadline = _deadline(timeout, "timeout")
     requirements = _requirements(case, required)
     grid = Grid(case, mode, requirements)
     stats = dict(worlds=grid.world_count, entries=sum(grid.entries), solver_variables=grid.nvars,
@@ -377,7 +380,7 @@ def verify_decision(case, certificate, *, max_worlds=1_000_000, max_entries=1_00
     """Replay a conclusive result using Python only. Reject unknown and malformed evidence."""
     if type(certificate) is not dict or certificate.get("format") != FORMAT:
         return False
-    if not case.matches_fingerprint(certificate.get("fingerprint")):
+    if certificate.get("fingerprint") != case.fingerprint:
         return False
     mode = certificate.get("mode")
     status = certificate.get("status")

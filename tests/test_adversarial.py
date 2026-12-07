@@ -7,27 +7,17 @@ from pathlib import Path
 import random
 import unittest
 
-from classical_supports._cover_ir import Layout
-from classical_supports._cover_search import conflict
+from classical_supports.witness.layout import Layout
+from classical_supports.witness.layout import conflict
 from classical_supports._decision_rup import RupChecker
-from classical_supports.covers import discover_cover, verify_cover
+from classical_supports import discover_witness, verify
 from classical_supports.probability import evaluate_inequality
 from classical_supports.decision import decide, verify_decision
 from classical_supports.model import Case
 
 
 def case(events):
-    return Case.from_dict({
-        "version": 1,
-        "graph": {
-            "observed": [
-                {"id": x, "outcomes": ["off", "on"], "parents": []}
-                for x in ("A", "B")
-            ],
-            "sources": [],
-        },
-        "support": {"order": ["A", "B"], "events": [list(row) for row in events]},
-    })
+    return Case.from_graph(("A", "B"), events=events, cardinalities=(2, 2))
 
 
 def unit_conflict(formula, clause):
@@ -45,7 +35,7 @@ def unit_conflict(formula, clause):
 
 class AdversarialDecisionTests(unittest.TestCase):
     def test_model_table_and_anchor_tampering(self):
-        target = case([("off", "off"), ("on", "off")])
+        target = case([(0, 0), (1, 0)])
         certificate = decide(target)
         self.assertTrue(verify_decision(target, certificate))
         for field, replacement in [
@@ -61,12 +51,12 @@ class AdversarialDecisionTests(unittest.TestCase):
                 self.assertFalse(verify_decision(target, forged))
 
     def test_invalid_unsat_proofs_or_premises(self):
-        target = case([("off", "off"), ("on", "on")])
+        target = case([(0, 0), (1, 1)])
         # Use the full-grid baseline even if district mode has a shorter blocker.
         certificate = decide(target, mode="fraser")
         self.assertEqual(certificate["status"], "incompatible")
         self.assertTrue(verify_decision(target, certificate))
-        other = case([("off", "on"), ("on", "off")])
+        other = case([(0, 1), (1, 0)])
         self.assertFalse(verify_decision(other, certificate))
         self.assertFalse(verify_decision(target, dict(certificate, status="unknown")))
         self.assertFalse(verify_decision(target, dict(certificate, proof=[])))
@@ -144,7 +134,7 @@ class AdversarialDecisionTests(unittest.TestCase):
 
 class DirectedCoverTests(unittest.TestCase):
     def test_equal_direct_input_does_not_fix_an_unobserved_parent(self):
-        data = case([("off", "off"), ("on", "on")]).to_dict()
+        data = case([(0, 0), (1, 1)]).to_dict()
         data["graph"]["observed"][1]["parents"] = ["A"]
         graph = Case.from_dict(data)
         layout = Layout(graph)
@@ -159,8 +149,8 @@ class DirectedCoverTests(unittest.TestCase):
 
     def test_discovered_instrumental_cover_on_independent_model_oracle(self):
         target = Case.from_json((Path(__file__).parents[1] / "examples" / "instrumental.json").read_bytes())
-        certificate = discover_cover(target)
-        self.assertTrue(verify_cover(target, certificate))
+        certificate = discover_witness(target)
+        self.assertTrue(verify(target, certificate))
         # X(V), A(X,U), B(A,U) with two independent fair roots. Enumerate all
         # 4 × 16 × 16 response tables without using the discovery grid.
         laws = set()
