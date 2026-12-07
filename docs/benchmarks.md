@@ -1,6 +1,6 @@
 # Matched support-decision benchmarks
 
-The benchmark compares complete observational support decisions on the same typed graphs and supports. It runs both package modes with eager and lazy cuts, the public QuantPossblCausInf implementation, the eager mDAG-analysis encoding, and the original Fraser C DIMACS generator on its audited fragment. An optional run compares district blockers with lazy and eager cuts on the same district grid. Each conclusive row includes a checked model or refutation.
+The benchmark compares complete observational support decisions on the same typed graphs and supports. It runs both package modes with eager and lazy cuts, the pinned QuantPossblCausInf implementation, the eager mDAG-analysis encoding, and the original Fraser C DIMACS generator on its audited fragment. An optional run compares district blockers with lazy and eager cuts on the same district grid. Each conclusive row includes a checked model or refutation.
 
 ## Reproduce
 
@@ -44,6 +44,8 @@ The runner checks the reference revisions and tracked source contents. It compil
 - **mDAG-analysis.** Calls upstream `SupportTester` methods to compile the eager forbidden-event clauses, standing outcome clauses, and diagonal requirements. It adds the diagonal requirements as units rather than solver assumptions so that the replay formula is explicit. It uses a fresh tester on each trial, without cross-case clause caching or optional core shrinking. The benchmark checks CNF models and RUP traces and evaluates the decoded deterministic SAT model over all source combinations. For a nonbinary response with several true outcomes, it chooses the first. The upstream compiler supplies the meaning of the UNSAT clauses. [Pinned encoding](https://github.com/eliewolfe/mDAG-analysis/blob/361c9f900542a40f33d78ec4175ab203c6059b5b/supports.py#L249-L335)
 - **QuantPossblCausInf.** Calls public `compile_classical`, `solve_classical` and `verify_classical` on the fixed revision. The lazy solver checks its exact result before returning, including an exhaustive model scan or RUP replay. The replay column times a separate invocation with the saved in-memory evidence. [Pinned implementation](https://github.com/eliewolfe/QuantPossblCausInf/blob/f5c0103aaa1abe99e190d2518c0b5ad1f810535b/src/quantpossbl/classical.py#L429-L501)
 - **Local package.** Calls `decide` and `verify_decision`. The standard Fraser mode uses the same complete support bound as the reference encodings. District mode uses checked projections to reduce source cardinalities. Both lazy and eager strategies solve the same decision problem within their respective complete grids. The local public call includes compilation, search, and certificate production. Its replay time is the separate verifier call. [Decision API](../classical_supports/decision.py)
+
+Replaying the QuantPossblCausInf comparison requires access to its private repository. The archived timings and case fingerprints for that backend are included in the result files.
 
 ## Measurement protocol
 
@@ -94,7 +96,7 @@ Selected phase medians in milliseconds show where the work falls. A dash marks c
 | Square parity | 33,024 | 167,944 | 2,839,556 | 928 |
 | Three pairs | 4,144 | 29,192 | 421,917 | 784 |
 
-The C square worker reached the 10-second native solve cutoff during its warm-up, at 11.76 seconds total elapsed and 84.0 MiB worker RSS. It generated and parsed the formula, but supplied no checked verdict. Both local lazy modes refuted that support with 128 cuts and a 98-addition RUP certificate, versus 32,768 cuts and 6,023 RUP additions in local eager mode. The public QuantPossblCausInf solver used 1,024 cuts and 304 proof additions. The mDAG adapter loaded 32,800 clauses including the full diagonal and only needed three proof additions. This case shows that formula size and proof size can favor different encodings.
+The C square worker reached the 10-second native solve cutoff during its warm-up, at 11.76 seconds total elapsed and 84.0 MiB worker RSS. It generated and parsed the formula, but supplied no checked verdict. Both local lazy modes refuted that support with 128 cuts and a 98-addition RUP certificate, versus 32,768 cuts and 6,023 RUP additions in local eager mode. The pinned QuantPossblCausInf solver used 1,024 cuts and 304 proof additions. The mDAG adapter loaded 32,800 clauses including the full diagonal and only needed three proof additions. This case shows that formula size and proof size can favor different encodings.
 
 The three-pair product was a targeted check of district compression. The local Fraser grid has 512 worlds and 48 response entries. Its district grid has eight worlds and 12 response entries. Both lazy modes accepted their first SAT table, so the difference directly affects the model scan and separate replay. W and square parity have one district, and both local modes use the same grid there. Millisecond differences on those single-district cases should be read alongside the varying warm-up timings and shared-host load.
 

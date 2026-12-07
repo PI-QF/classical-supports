@@ -1,5 +1,6 @@
 """Check the integer SAT scoring circuit against exact pinned response tables."""
 
+from copy import deepcopy
 from fractions import Fraction as F
 from pathlib import Path
 
@@ -9,7 +10,10 @@ from pysat.solvers import Glucose4
 from classical_supports import Case
 from classical_supports._weighted_sat import challenge
 from classical_supports.decision import _Limit
-from classical_supports.weighted import _Tables, _LIMITS
+from classical_supports.weighted import (
+    _Tables, _LIMITS, _scoring_scale, discover_weighted_cover, verify_weighted_avoidance,
+    verify_weighted_cover,
+)
 
 
 def make_model(name):
@@ -59,3 +63,35 @@ def test_comparator_stops_when_rational_or_clause_budget_is_exceeded():
     charges[0] = F(1, 2)
     with pytest.raises(_Limit, match="clause"):
         challenge(model, charges, F(1, 3), None, 1)
+
+
+def test_common_denominator_stops_at_first_excess():
+    def denominators():
+        yield 2**510
+        yield 5
+        pytest.fail("evaluated more denominators after exceeding the bit limit")
+
+    with pytest.raises(_Limit, match="denominator"):
+        _scoring_scale(denominators())
+
+
+def test_ternary_directed_case_public_sat_and_enumeration_agree():
+    case = Case.from_graph(
+        {"X": ("a", "b"), "A": ("a", "b"), "B": ("a", "b", "c")},
+        arrows=(("X", "A"), ("A", "B")), sources={"H": ("A", "B")},
+        events=(("a", "a", "a"), ("b", "a", "c")),
+    )
+    sat = discover_weighted_cover(case, backend="sat")
+    enumerated = discover_weighted_cover(case, backend="enumerate")
+    assert sat["status"] == enumerated["status"] == "witness"
+    if sat["optimal"] and enumerated["optimal"]:
+        assert sat["rho"] == enumerated["rho"] == "1/8"
+    assert verify_weighted_cover(case, sat) and verify_weighted_cover(case, enumerated)
+    for change in [{"rup": []}, {"case_fingerprint": "0"*64}]:
+        assert not verify_weighted_cover(case, sat | change)
+    corrupt = deepcopy(sat)
+    corrupt["rup"][-1] = [False]
+    assert not verify_weighted_cover(case, corrupt)
+    for backend in ("enumerate", "sat"):
+        avoid = discover_weighted_cover(case, backend=backend, forbidden=[(0, 0, 2)])
+        assert verify_weighted_avoidance(case, avoid)

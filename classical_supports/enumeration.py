@@ -60,9 +60,9 @@ def does_this_esep_rule_out_this_support(ab, C, D, s):
 
 
 def satisfies_perfect_predictions(events, relations):
-    for output, predictors in relations:
-        mapping = {}
-        for row in events:
+    rules = [(output, tuple(predictors), {}) for output, predictors in relations]
+    for row in events:
+        for output, predictors, mapping in rules:
             key = tuple(row[i] for i in predictors)
             if key in mapping and mapping[key] != row[output]:
                 return False
@@ -89,27 +89,48 @@ def _column_orders(cards):
     for i, card in enumerate(cards):
         by_card[card].append(i)
 
-    def walk(prefix, used):
-        i = len(prefix)
-        if i == len(cards):
-            yield tuple(prefix)
-            return
-        for j in by_card[cards[i]]:
-            if j not in used:
-                yield from walk((*prefix, j), used | {j})
-    yield from walk((), set())
+    prefix = []
+    used = set()
+    stack = [iter(by_card[cards[0]])]
+    while stack:
+        chosen = next(stack[-1], None)
+        if chosen is None:
+            stack.pop()
+            if prefix:
+                used.remove(prefix.pop())
+        elif chosen not in used:
+            prefix.append(chosen)
+            if len(prefix) == len(cards):
+                yield tuple(prefix)
+                prefix.pop()
+            else:
+                used.add(chosen)
+                stack.append(iter(by_card[cards[len(prefix)]]))
+
+
+def _preserves_graph(case):
+    arcs = {(p, c) for c, parents in enumerate(case.parents) for p in parents}
+    facets = Counter(tuple(sorted(children)) for children in case.source_children)
+    def preserves(perm):
+        return (tuple(sorted(perm)) == tuple(range(len(case.cards))) and
+                tuple(case.cards[i] for i in perm) == case.cards and
+                {(perm[p], perm[c]) for p, c in arcs} == arcs and
+                Counter(tuple(sorted(perm[i] for i in edge)) for edge in case.source_children) == facets)
+    return preserves
 
 
 def graph_automorphisms(case, *, max_permutations=1_000_000):
     """Permute observed parties preserving arrows, cardinalities and source incidences."""
-    arcs = {(p, c) for c, parents in enumerate(case.parents) for p in parents}
-    facets = Counter(tuple(sorted(children)) for children in case.source_children)
-    for count, perm in enumerate(_column_orders(case.cards), 1):
-        if max_permutations is not None and count > max_permutations:
+    counts = Counter()
+    pool = 1
+    for card in case.cards:
+        counts[card] += 1
+        pool *= counts[card]
+        if max_permutations is not None and pool > max_permutations:
             raise EnumerationLimit("graph permutation limit")
-        if {(perm[p], perm[c]) for p, c in arcs} != arcs:
-            continue
-        if Counter(tuple(sorted(perm[i] for i in edge)) for edge in case.source_children) == facets:
+    preserves = _preserves_graph(case)
+    for perm in _column_orders(case.cards):
+        if preserves(perm):
             yield perm
 
 
@@ -173,15 +194,18 @@ class SupportCatalogue:
             return min(tuple(sorted(x ^ anchor for x in labels)) for anchor in labels)
         if len(set(labels)) == self.volume == len(labels):
             return tuple(range(self.volume))
+        if len(self.cards) == 1:
+            # Put the most frequent symbol first when an adapter supplies
+            # duplicate rows. Ordinary supports have one copy of every symbol.
+            counts = sorted(Counter(labels).values(), reverse=True)
+            return tuple(i for i, count in enumerate(counts) for _ in range(count))
         if self._small_group:
             return min(tuple(sorted(image[x] for x in labels)) for image in self._small_group)
         rows = tuple(self.event(x) for x in labels)
         # For a fixed ordering of rows, the smallest outcome labeling numbers
         # each column by first appearance. Choose the lexicographically least
         # attainable next row at each step; branch only on ties.
-        def suffix(remaining, maps):
-            if not remaining:
-                return ()
+        def next_rows(remaining, maps):
             least = None
             choices = []
             for i in remaining:
@@ -195,7 +219,6 @@ class SupportCatalogue:
             fresh = [{rows[i][j] for i in remaining}.isdisjoint(maps[j])
                      and len({rows[i][j] for i in remaining}) == len(remaining)
                      for j in range(len(maps))]
-            tails = []
             seen = set()
             for i in choices:
                 signature = tuple(v for v, ignore in zip(rows[i], fresh) if not ignore)
@@ -203,9 +226,29 @@ class SupportCatalogue:
                     continue
                 seen.add(signature)
                 extended = [m if v in m else {**m, v: len(m)} for m, v in zip(maps, rows[i])]
-                tails.append(suffix(tuple(j for j in remaining if j != i), extended))
-            return (self.event_id(least), *min(tails))
-        return suffix(tuple(range(len(rows))), [{} for _ in self.cards])
+                yield self.event_id(least), tuple(j for j in remaining if j != i), extended
+
+        # Explicit DFS keeps the input support size independent of Python's
+        # recursion limit. Prune a prefix already larger than the best leaf.
+        best = None
+        prefix = []
+        stack = [next_rows(tuple(range(len(rows))), [{} for _ in self.cards])]
+        while stack:
+            choice = next(stack[-1], None)
+            if choice is None:
+                stack.pop()
+                if prefix:
+                    prefix.pop()
+                continue
+            label, remaining, maps = choice
+            prefix.append(label)
+            if best is None or tuple(prefix) <= best[:len(prefix)]:
+                if remaining:
+                    stack.append(next_rows(remaining, maps))
+                    continue
+                best = tuple(prefix)
+            prefix.pop()
+        return best
 
     def canonical_outcomes(self, number):
         number = index(number)
@@ -266,14 +309,45 @@ class SupportCatalogue:
                   (self.event_id(_unpack(x, active)) for x in range(1, prod(active))))
         for tail in combinations(events, self.n - 1):
             n = self.support_id((0, *tail))
-            outcome = self.canonical_outcomes(n)
+            outcome = self.support_id(self._canonical_labels((0, *tail)))
             if outcome == n:
+                self._canonical[n] = n
                 least = self.canonical(outcome)
                 if least not in seen:
                     seen.add(least)
                     rows = tuple(self.event(x) for x in self.labels(least))
                     if satisfies_perfect_predictions(rows, self.pp):
                         yield least
+
+
+def _ancestral_parents(case):
+    n = len(case.cards)
+    return tuple(tuple((*case.parents[i], *(n+s for s in case.source_parents[i])))
+                 for i in range(n)) + ((),)*len(case.sources)
+
+
+def _separated(parents, endpoints, conditioning, deleted):
+    a, b = endpoints
+    ancestors = {a, b, *conditioning}
+    todo = list(ancestors)
+    moral = defaultdict(set)
+    while todo:
+        node = todo.pop()
+        family = [p for p in parents[node] if p not in deleted]
+        for p in family:
+            if p not in ancestors:
+                ancestors.add(p)
+                todo.append(p)
+        for x, y in combinations([node, *family], 2):
+            moral[x].add(y)
+            moral[y].add(x)
+    reached = {a}
+    todo = [a]
+    while todo and b not in reached:
+        fresh = moral[todo.pop()] - reached - set(conditioning)
+        reached.update(fresh)
+        todo.extend(fresh)
+    return b not in reached
 
 
 def separation_relations(case, *, include_deletions=True, max_checks=1_000_000):
@@ -288,34 +362,14 @@ def separation_relations(case, *, include_deletions=True, max_checks=1_000_000):
     checks = comb(n, 2) * (3 if include_deletions else 2)**(n-2)
     if max_checks is not None and checks > max_checks:
         raise EnumerationLimit(f"need {checks} separation queries; limit is {max_checks}")
-    parents = tuple(tuple((*case.parents[i], *(n+s for s in case.source_parents[i])))
-                    for i in range(n)) + ((),)*len(case.sources)
+    parents = _ancestral_parents(case)
     result = []
     for a, b in combinations(range(n), 2):
         other = [i for i in range(n) if i not in (a, b)]
         for choices in product(range(3 if include_deletions else 2), repeat=len(other)):
             conditioning = tuple(j for j, tag in zip(other, choices) if tag == 1)
             deleted = tuple(j for j, tag in zip(other, choices) if tag == 2)
-            ancestors = {a, b, *conditioning}
-            todo = list(ancestors)
-            moral = defaultdict(set)
-            while todo:
-                node = todo.pop()
-                family = [p for p in parents[node] if p not in deleted]
-                for p in family:
-                    if p not in ancestors:
-                        ancestors.add(p)
-                        todo.append(p)
-                for x, y in combinations([node, *family], 2):
-                    moral[x].add(y)
-                    moral[y].add(x)
-            reached = {a}
-            todo = [a]
-            while todo and b not in reached:
-                fresh = moral[todo.pop()] - reached - set(conditioning)
-                reached.update(fresh)
-                todo.extend(fresh)
-            if b not in reached:
+            if _separated(parents, (a, b), conditioning, deleted):
                 result.append(((a, b), conditioning, deleted))
     return tuple(sorted(result, key=lambda r: (len(r[2]), r)))
 
@@ -346,26 +400,37 @@ def classify_supports(case, n, *, symmetry='graph', beyond=None, visible_automor
     if any(j < 0 or j >= len(case.cards) for i, parents in pp_relations for j in (i, *parents)):
         raise ValueError("perfect prediction variable outside graph")
     # Only graph-derived separations can determine a verdict.
-    derived = separation_relations(case, max_checks=max_separation_checks)
     if esep_relations is None:
-        seps = derived
+        seps = separation_relations(case, max_checks=max_separation_checks)
     else:
-        seps = tuple((tuple(sorted(ab)), tuple(sorted(c)), tuple(sorted(d))) for ab, c, d in esep_relations)
-        if not set(seps).issubset(derived):
-            raise ValueError("supplied relation is not a graph separation")
-        seps = tuple(sorted(set(seps), key=lambda r: (len(r[2]), r)))
+        parents = _ancestral_parents(case)
+        supplied = set()
+        for count, (ab, c, d) in enumerate(esep_relations, 1):
+            if max_separation_checks is not None and count > max_separation_checks:
+                raise EnumerationLimit("supplied separation query limit")
+            ab, c, d = (tuple(sorted(map(index, group))) for group in (ab, c, d))
+            indices = (*ab, *c, *d)
+            if (len(ab) != 2 or len(set(indices)) != len(indices)
+                    or any(i < 0 or i >= len(case.cards) for i in indices)
+                    or not _separated(parents, ab, c, d)):
+                raise ValueError("supplied relation is not a graph separation")
+            supplied.add((ab, c, d))
+        seps = tuple(sorted(supplied, key=lambda r: (len(r[2]), r)))
     if symmetry != 'graph':
         visible_automorphisms = ()
     else:
-        group = tuple(graph_automorphisms(case, max_permutations=max_permutations))
-        if visible_automorphisms is not None:
+        if visible_automorphisms is None:
+            group = graph_automorphisms(case, max_permutations=max_permutations)
+        else:
             requested = {tuple(p) for p in visible_automorphisms}
             identity = tuple(range(len(case.cards)))
             requested.add(identity)
-            if not requested.issubset(group) or any(tuple(p[j] for j in q) not in requested
-                                                    for p in requested for q in requested):
+            if max_permutations is not None and len(requested) > max_permutations:
+                raise EnumerationLimit("supplied permutation limit")
+            if (not all(map(_preserves_graph(case), requested)) or
+                    any(tuple(p[j] for j in q) not in requested for p in requested for q in requested)):
                 raise ValueError("expected a subgroup of the graph automorphisms")
-            group = tuple(p for p in group if p in requested)
+            group = sorted(requested)
         def preserves_queries(p):
             def image(group):
                 return tuple(sorted(p[j] for j in group))

@@ -2,10 +2,12 @@
 
 from fractions import Fraction
 from functools import cache
-from math import gcd, lcm
+from itertools import chain
+from math import gcd
 
 from ._decision_rup import RupChecker, split_proof
 from .decision import _Limit, _solve, _tick
+from .weighted import _scoring_scale
 
 
 def challenge(model, charges, rho, deadline, maximum):
@@ -53,9 +55,7 @@ def challenge(model, charges, rho, deadline, maximum):
         return either(both(a, -b), both(-a, b))
 
     occurrence_weights = tuple(c / m for c, m in zip(charges, model.multiplicity, strict=True))
-    scale = lcm(rho.denominator, *(w.denominator for w in occurrence_weights))
-    if scale.bit_length() > 512:
-        raise _Limit("exact scoring denominator limit")
+    scale = _scoring_scale(chain((rho.denominator,), (w.denominator for w in occurrence_weights)))
     bound = int(rho * scale) - 1
     integer_weights = tuple(int(w * scale) for w in occurrence_weights)
     terms = {}

@@ -8,7 +8,7 @@ from .enumeration import (
     SupportCatalogue, does_this_dsep_rule_out_this_support, does_this_esep_rule_out_this_support,
     product_support_test, satisfies_perfect_predictions,
 )
-from .mdag_compat import SupportTester
+from .mdag_compat import SupportTester, verdict
 
 
 def explore_candidates(candidates, verbose=False, message=''):
@@ -31,9 +31,11 @@ def extract_support_matrices_satisfying_pprestrictions(self, candidate_support_m
                                                        verbose=True):
     if not pp_restrictions:
         return candidate_support_matrices_raw
-    found = [row for row in explore_candidates(candidate_support_matrices_raw, verbose=verbose)
-             if satisfies_perfect_predictions(row, pp_restrictions)]
-    return np.asarray(found, dtype=self.matrix_dtype)
+    found = candidate_support_matrices_raw
+    for i, predictors in pp_restrictions:
+        found = np.asarray(list(self.generate_supports_satisfying_pp_restriction(
+            i, predictors, found, verbose=verbose)), dtype=self.matrix_dtype)
+    return found
 
 
 def _answers(fn):
@@ -51,10 +53,6 @@ def _answers(fn):
     return run
 
 
-def _feasible(result):
-    return bool(result[0] if isinstance(result, tuple) else result)
-
-
 class SupportTesting(SupportTester):
     def __init__(self, *args, pp_relations=(), visible_automorphisms=(), **kwargs):
         super().__init__(*args, **kwargs)
@@ -62,7 +60,7 @@ class SupportTesting(SupportTester):
         self.visible_automorphisms = visible_automorphisms
         self._answers = {}
         self._catalogue = SupportCatalogue(self.observed_cardinalities, self.nof_events,
-                                           visible_automorphisms=visible_automorphisms, pp_relations=pp_relations)
+                                           visible_automorphisms=visible_automorphisms)
 
     explore_candidates = staticmethod(explore_candidates)
     generate_supports_satisfying_pp_restriction = staticmethod(generate_supports_satisfying_pp_restriction)
@@ -129,7 +127,13 @@ class SupportTesting(SupportTester):
         cat = self._catalogue
         if cat.n == 0 or (cat.n >= cat.volume and cat.n != 1):
             return np.empty((0, 0), dtype=self.list_dtype)
-        return np.asarray([cat.labels(n) for n in cat.candidates(include_full=False)], dtype=self.list_dtype)
+        candidates = np.asarray([cat.labels(n) for n in cat.candidates(include_full=False, max_events_per_support=None)],
+                                dtype=self.list_dtype)
+        if self.must_perfectpredict and cat.n > 1:
+            filtered = self.extract_support_matrices_satisfying_pprestrictions(
+                self.from_list_to_matrix(candidates), self.must_perfectpredict, verbose=False)
+            candidates = np.array([self.from_matrix_to_list(row) for row in filtered], dtype=self.list_dtype)
+        return candidates
 
     @cached_property
     def unique_candidate_supports_as_compressed_integers(self):
@@ -144,7 +148,7 @@ class SupportTesting(SupportTester):
 
     def attempt_to_find_one_infeasible_support_among(self, candidates_as_lists, verbose=False, **kwargs):
         for labels in self.explore_candidates(candidates_as_lists, verbose=verbose):
-            if not _feasible(self.feasibleQ_from_tuple(labels, **kwargs)):
+            if not verdict(self.feasibleQ_from_tuple(labels, **kwargs)):
                 return self.from_list_to_matrix(labels)
         return np.empty((0, self.nof_observed), dtype=self.matrix_dtype)
 
@@ -161,7 +165,7 @@ class SupportTesting(SupportTester):
 
     def unique_infeasible_supports_as_integers_among(self, candidates_as_integers, verbose=False, **kwargs):
         return np.fromiter((n for n in self.explore_candidates(candidates_as_integers, verbose=verbose)
-                            if not _feasible(self.feasibleQ_from_integer(n, **kwargs))), self.int_dtype)
+                            if not verdict(self.feasibleQ_from_integer(n, **kwargs))), self.int_dtype)
 
     def unique_infeasible_supports_as_integers_expanded_among(self, *args, **kwargs):
         return self.expand_integers_from_canonical_via_internal_party_relabelling(
@@ -312,20 +316,20 @@ class CumulativeSupportTesting:
     def all_infeasible_supports_compressed(self):
         return np.fromiter(self._all('unique_infeasible_supports_as_compressed_integers'), dtype=self.int_dtype)
 
-    def from_list_to_matrix(self, values):
-        return self._codec.from_list_to_matrix(values)
+    def from_list_to_matrix(self, supports_as_lists):
+        return self._codec.from_list_to_matrix(supports_as_lists)
 
-    def from_matrix_to_list(self, values):
-        return self._codec.from_matrix_to_list(values)
+    def from_matrix_to_list(self, supports_as_matrices):
+        return self._codec.from_matrix_to_list(supports_as_matrices)
 
-    def from_integer_to_list(self, values):
-        return self._codec.from_integer_to_list(values)
+    def from_integer_to_list(self, supports_as_integers):
+        return self._codec.from_integer_to_list(supports_as_integers)
 
-    def from_list_to_integer(self, values):
-        return self._codec.from_list_to_integer(values)
+    def from_list_to_integer(self, supports_as_lists):
+        return self._codec.from_list_to_integer(supports_as_lists)
 
-    def from_integer_to_matrix(self, values):
-        return self._codec.from_integer_to_matrix(values)
+    def from_integer_to_matrix(self, supports_as_integers):
+        return self._codec.from_integer_to_matrix(supports_as_integers)
 
-    def from_matrix_to_integer(self, values):
-        return self._codec.from_matrix_to_integer(values)
+    def from_matrix_to_integer(self, supports_as_matrices):
+        return self._codec.from_matrix_to_integer(supports_as_matrices)

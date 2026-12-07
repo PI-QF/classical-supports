@@ -96,3 +96,24 @@ def test_coherent_action_preserves_multiplicities_and_common_permutation():
                    for p in permutations(range(3)))
     assert cat.coherent(signature[::-1]) == expected
     assert cat.coherent(signature) != tuple(sorted(min(cat.external_orbit(i)) for i in signature))
+
+
+def test_sparse_mixed_fallback_against_all_row_orders():
+    cat = SupportCatalogue((100, 100, 2), 4)
+    rows = [(37, 19, 1), (37, 78, 0), (22, 23, 1), (22, 19, 0)]
+    def first_appearance(ordered):
+        maps = [{} for _ in cat.cards]
+        return tuple(tuple(m.setdefault(v, len(m)) for m, v in zip(maps, row)) for row in ordered)
+    expected = min(first_appearance(ordered) for ordered in permutations(rows))
+    actual = cat.canonical_outcomes(cat.support_id(cat.event_id(row) for row in rows))
+    assert tuple(cat.event(x) for x in cat.labels(actual)) == expected
+    # A single support orbit at k=1000 fits a one-candidate budget.
+    single = SupportCatalogue((1001,), 1000)
+    assert list(single.candidates(max_candidates=1)) == [single.support_id(range(1000))]
+
+
+def test_explicit_empty_separation_set_and_identity_need_no_group_enumeration():
+    case = Case.from_graph([f'X{i}' for i in range(18)], cardinalities=[2]*18, events=[[0]*18])
+    identity = tuple(range(18))
+    assert list(classify_supports(case, 1, esep_relations=(), visible_automorphisms=[identity],
+                                  max_separation_checks=0, max_permutations=1)) == [(0, 'compatible', 'decision')]

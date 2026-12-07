@@ -268,11 +268,18 @@ def _numpy():
     return numpy
 
 
+def _scoring_scale(denominators):
+    scale = 1
+    for denominator in denominators:
+        scale = lcm(scale, denominator)
+        if scale.bit_length() > 512:
+            raise _Limit("exact scoring denominator limit")
+    return scale
+
+
 def _integer_score(charges, mult):
     active = tuple((i, c / mult[i]) for i, c in enumerate(charges) if c)
-    scale = lcm(*(value.denominator for _, value in active))
-    if scale.bit_length() > 512:
-        raise _Limit("exact scoring denominator limit")
+    scale = _scoring_scale(value.denominator for _, value in active)
     return tuple(i for i, _ in active), tuple(int(c * scale) for _, c in active), scale
 
 
@@ -638,6 +645,8 @@ def verify_weighted_cover(case, cert, *, time_limit=None):
             charges[index] = weight
             previous = index
         rho = _rational(cert["rho"])
+        # Bound denominator growth before summing user-supplied charges.
+        _scoring_scale(c.denominator for c in charges)
         if not 0 < rho <= sum(charges) <= 1:
             return False
         expected = _inequality(anchors, model.rows, charges, rho)
