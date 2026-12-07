@@ -8,11 +8,11 @@ import pytest
 from pysat.solvers import Glucose4
 
 from classical_supports import Case
-from classical_supports._weighted_sat import challenge
+from classical_supports.witness._guarantee_sat import challenge
 from classical_supports.decision import _Limit
-from classical_supports.weighted import (
-    _Tables, _LIMITS, _scoring_scale, discover_weighted_cover, verify_weighted_avoidance,
-    verify_weighted_cover,
+from classical_supports.witness.guarantee import (
+    _Tables, _LIMITS, _scoring_scale, fit_guarantee, verify_avoidance,
+    verify_guarantee,
 )
 
 
@@ -77,21 +77,21 @@ def test_common_denominator_stops_at_first_excess():
 
 def test_ternary_directed_case_public_sat_and_enumeration_agree():
     case = Case.from_graph(
-        {"X": ("a", "b"), "A": ("a", "b"), "B": ("a", "b", "c")},
+        ("X", "A", "B"), cardinalities=(2, 2, 3),
         arrows=(("X", "A"), ("A", "B")), sources={"H": ("A", "B")},
-        events=(("a", "a", "a"), ("b", "a", "c")),
+        events=((0, 0, 0), (1, 0, 2)),
     )
-    sat = discover_weighted_cover(case, backend="sat")
-    enumerated = discover_weighted_cover(case, backend="enumerate")
+    sat = fit_guarantee(case, backend="sat")
+    enumerated = fit_guarantee(case, backend="enumerate")
     assert sat["status"] == enumerated["status"] == "witness"
-    if sat["optimal"] and enumerated["optimal"]:
-        assert sat["rho"] == enumerated["rho"] == "1/8"
-    assert verify_weighted_cover(case, sat) and verify_weighted_cover(case, enumerated)
-    for change in [{"rup": []}, {"case_fingerprint": "0"*64}]:
-        assert not verify_weighted_cover(case, sat | change)
+    if sat["evidence"]["optimal"] and enumerated["evidence"]["optimal"]:
+        assert sat["evidence"]["rho"] == enumerated["evidence"]["rho"] == "1/8"
+    assert verify_guarantee(case, sat) and verify_guarantee(case, enumerated)
+    assert not verify_guarantee(case, sat | {"fingerprint": "0" * 64})
+    assert not verify_guarantee(case, sat | {"evidence": sat["evidence"] | {"rup": []}})
     corrupt = deepcopy(sat)
-    corrupt["rup"][-1] = [False]
-    assert not verify_weighted_cover(case, corrupt)
+    corrupt["evidence"]["rup"][-1] = [False]
+    assert not verify_guarantee(case, corrupt)
     for backend in ("enumerate", "sat"):
-        avoid = discover_weighted_cover(case, backend=backend, forbidden=[(0, 0, 2)])
-        assert verify_weighted_avoidance(case, avoid)
+        avoid = fit_guarantee(case, backend=backend, forbidden=[(0, 0, 2)])
+        assert verify_avoidance(case, avoid)

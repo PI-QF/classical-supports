@@ -48,7 +48,7 @@ For dense probability data, supply one mass per complete outcome in Cartesian or
 
 ## Python representation
 
-Use `Case.from_dict(decoded_json)` to validate decoded data or `Case.from_json(text)` to parse a string or bytes and check for duplicate object keys. Invalid input raises `ValueError`. `Case.to_dict()` always emits numeric version 2, with resolved `cardinalities`.
+Use `Case.from_dict(decoded_json)` to validate decoded data or `Case.from_json(text)` to parse a string or bytes and check for duplicate object keys. Invalid input raises `ValueError`. The parser expects version 2. `Case.to_dict()` emits this same format with resolved `cardinalities`.
 
 - `variables` lists observed IDs in graph declaration order. `cards` lists the corresponding cardinalities. `events` gives lexicographically sorted outcome tuples in this same observed order. The example produces `((0, 0, 0), (1, 2, 1))` with `cards == (2, 4, 2)`.
 - `parents` gives the direct observed parent indices. `source_parents` and `source_children` give the direct incidence of independent roots and observed nodes. The first `explicit_source_count` entries of `sources` are the declared root IDs. Generated private IDs follow, prefixed by `@private:` with a numeric suffix if needed to avoid collisions. They are regenerated when a case is loaded.
@@ -101,9 +101,3 @@ assert case.source_children == ((1, 2), (1, 2), (3,), (0,))
 Draw a projected arrow for each directed path from one observed node to another with only hidden interior nodes. Each hidden node gives an independent root supplying all the observed endpoints it can reach through hidden interiors. Stop a path at its first observed endpoint. In the example, the roots for `U` and `H` both supply `B` and `C`, while the root for `K` supplies `D`. The projected arrow `B` to `D` carries the output of `B` across the hidden segment. Roots that reach no observed endpoint through hidden interiors are omitted.
 
 For the forward reduction, express each node as a deterministic function of its parents and an independent random input. Substitute hidden responses recursively until each observed response depends only on observed parent values and the hidden random inputs that reach it before crossing another observed node. For the reverse construction, let each hidden node transmit a tuple carrying those observed values and hidden random inputs along the original hidden paths. This tuple can require a larger hidden state space. The guarantee is for unrestricted observational models. The returned case's `to_dict()` serializes the reduced graph.
-
-## Import a version 1 case
-
-Version 1 inputs declared each node's alphabet as named strings and wrote the support using those strings. The loader maps a version 1 outcome to its position in that alphabet and retains the alphabet's size. Legacy Python calls can still supply a mapping of observed names to string alphabets and pass string events. The resulting cases serialize as numeric version 2. New certificates bind to the numeric case fingerprint.
-
-To replay an older certificate bound to custom outcome names, load its original version 1 case so the verifier can recover those names. Small numeric cases also recognize older fingerprints whose alphabet labels were the decimal strings of their indices. This lets the migrated examples replay their stored certificates.

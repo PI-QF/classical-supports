@@ -11,10 +11,10 @@ import sys
 import pytest
 
 from classical_supports import (
-    Case, cover_from_refutation, decide, discover_anchor_cover, evaluate_inequality,
+    Case, decide, discover_witness, evaluate_inequality,
     noisy_support, verify,
 )
-from classical_supports.anchors import _inequality
+from classical_supports.witness.refutation import _inequality
 from classical_supports.probability import rational
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
@@ -48,7 +48,7 @@ def test_indexed_union_counts_distinct_placements():
 
 def test_anchor_proofs_and_misapplied_bases():
     target = case("independent-bits")
-    anchors = discover_anchor_cover(target)
+    anchors = discover_witness(target, from_refutation=True)
     assert verify(target, anchors)
     assert evaluate_inequality(target, anchors["inequality"], noisy_support(target, 0))[2] > 0
     clone = deepcopy(anchors)
@@ -59,18 +59,18 @@ def test_anchor_proofs_and_misapplied_bases():
         proof = decide(target, mode=mode, strategy=strategy)
         assert verify(target, proof)
         with pytest.raises(ValueError, match="Fraser-mode"):
-            cover_from_refutation(target, proof)
+            discover_witness(target, refutation=proof)
     with pytest.raises(ValueError, match="indexed"):
-        discover_anchor_cover(target, strategy="blockers")
+        discover_witness(target, from_refutation=True, strategy="blockers")
     for options in [{"max_queries": 1}, {"timeout": 0}]:
-        result = discover_anchor_cover(target, **options)
+        result = discover_witness(target, from_refutation=True, **options)
         assert result["status"] == "unknown" and not verify(target, result)
 
 
 def test_cli_w_and_file_roundtrip(tmp_path):
     casefile = EXAMPLES / "triangle-w.json"
     path = tmp_path / "witness.json"
-    cli("cover", casefile, "--noise", "1/10", "--search", "best", "-o", path)
+    cli("witness", casefile, "--noise", "1/10", "--search", "best", "-o", path)
     assert cli("verify", casefile, path) == {"verified": True, "status": "witness"}
     report = cli("explain", casefile, path)
     assert len(report["conclusions"]) == 4 and "branches" in report["tree"]
@@ -84,17 +84,17 @@ def test_cli_w_and_file_roundtrip(tmp_path):
     wrong["gap"] = "2"
     path.write_text(json.dumps(wrong))
     assert cli("verify", casefile, path, status=1) == {"verified": False}
-    assert cli("cover", casefile, "--max-roots", "0", status=3)["status"] == "unknown"
-    assert "noise fraction" in cli("cover", casefile, "--noise", "2", status=2)
+    assert cli("witness", casefile, "--max-roots", "0", status=3)["status"] == "unknown"
+    assert "noise fraction" in cli("witness", casefile, "--noise", "2", status=2)
     path.write_text('{"version": 1, "version": 2}')
     assert "duplicate JSON key" in cli("verify", casefile, path, status=2)
 
 
-@pytest.mark.parametrize("command", ["anchors", "weighted"])
-def test_other_cli_witness_kinds(tmp_path, command):
-    path = tmp_path / f"{command}.json"
+@pytest.mark.parametrize("opts", [("--from-refutation",), ("--goal", "anchor_guarantee")])
+def test_other_cli_witness_methods(tmp_path, opts):
+    path = tmp_path / "witness.json"
     casefile = EXAMPLES / "independent-bits.json"
-    cli(command, casefile, "-o", path)
+    cli("witness", casefile, *opts, "-o", path)
     assert cli("verify", casefile, path)["verified"]
     assert cli("evaluate", casefile, path, "--noise", "0")["violated"]
 
@@ -107,11 +107,10 @@ def test_exact_numeric_inputs_bound_scientific_expansion():
 
 
 def test_weighted_replay_rejects_noncanonical_prices():
-    from classical_supports import discover_weighted_cover
     graph = case("independent-bits")
-    proof = discover_weighted_cover(graph)
+    proof = discover_witness(graph, goal="anchor_guarantee")
     for malformed in ["1e999999999", "1/0", "0/0"]:
-        assert not verify(graph, dict(proof, rho=malformed))
+        assert not verify(graph, dict(proof, evidence=dict(proof["evidence"], rho=malformed)))
 
 
 def test_fast_cli_reports_only_conclusive_verdicts_or_unknown():

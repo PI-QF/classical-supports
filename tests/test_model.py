@@ -1,6 +1,5 @@
 """Tests of the named graph and numeric support representation."""
 
-from hashlib import sha256
 import json
 import re
 import unittest
@@ -31,21 +30,6 @@ def numeric_case():
     }
 
 
-def legacy_case(labels):
-    return {
-        "version": 1,
-        "graph": {
-            "observed": [{"id": "A", "outcomes": labels, "parents": []}],
-            "sources": [],
-        },
-        "support": {"order": ["A"], "events": [[labels[0]], [labels[2]]]},
-    }
-
-
-def old_hash(data):
-    return sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode("ascii")).hexdigest()
-
-
 class CaseTest(unittest.TestCase):
     def test_indices_follow_graph_declaration(self):
         case = Case.from_dict(numeric_case())
@@ -66,14 +50,13 @@ class CaseTest(unittest.TestCase):
         case = Case.from_dict(data)
         self.assertEqual(case.cards, (3, 2, 1, 2))
         self.assertEqual(case.events, ((0, 1, 0, 0), (2, 0, 0, 1)))
-        self.assertEqual(case.outcomes_for_fingerprint(case.fingerprint, 0), range(3))
         explicit = case.to_dict()
         self.assertEqual(explicit["support"]["cardinalities"], [3, 2, 1, 2])
         self.assertEqual(Case.from_dict(explicit).fingerprint, case.fingerprint)
 
         large = Case.from_graph(("A",), events=((10**9,),))
         self.assertEqual(large.cards, (10**9 + 1,))
-        self.assertFalse(large.matches_fingerprint("0" * 64))
+        self.assertEqual(large.to_dict()["support"]["cardinalities"], [10**9 + 1])
 
     def test_canonical_round_trip_and_fingerprint(self):
         case = Case.from_dict(numeric_case())
@@ -109,6 +92,8 @@ class CaseTest(unittest.TestCase):
         self.assertEqual(case, Case.from_dict(numeric_case()))
         with self.assertRaisesRegex(ValueError, "must be a sequence"):
             Case.from_graph("A", events=[(0,)])
+        with self.assertRaisesRegex(ValueError, "must be a sequence"):
+            Case.from_graph({"A": ("off", "on")}, events=[(0,)])
         with self.assertRaisesRegex(ValueError, "unknown node"):
             Case.from_graph(("A",), arrows=[("A", "B")], events=[(0,)])
 
@@ -122,36 +107,11 @@ class CaseTest(unittest.TestCase):
         self.assertEqual(case.source_parents, ((1,), (0,), (0,), (2,)))
         self.assertEqual(Case.from_dict(case.to_dict()), case)
 
-    def test_imports_v1_without_changing_its_outcome_indices(self):
-        old = legacy_case(["low", "middle", "high", "unused"])
-        case = Case.from_dict(old)
-        self.assertEqual(case.cards, (4,))
-        self.assertEqual(case.events, ((0,), (2,)))
-        self.assertEqual(case.to_dict()["support"], {
-            "order": ["A"], "cardinalities": [4], "events": [[0], [2]],
-        })
-        legacy_digest = old_hash(old)
-        self.assertTrue(case.matches_fingerprint(legacy_digest))
-        self.assertEqual(case.outcomes_for_fingerprint(legacy_digest, 0), tuple(old["graph"]["observed"][0]["outcomes"]))
-        self.assertTrue(case.matches_fingerprint(case.fingerprint))
-        self.assertEqual(case.outcomes_for_fingerprint(case.fingerprint, 0), range(4))
-        clean = Case.from_dict(case.to_dict())
-        self.assertEqual(clean.fingerprint, case.fingerprint)
-        self.assertFalse(clean.matches_fingerprint(legacy_digest))
-        self.assertTrue(clean.matches_fingerprint(old_hash(legacy_case(["0", "1", "2", "3"]))))
-        self.assertEqual(clean.outcomes_for_fingerprint(old_hash(legacy_case(["0", "1", "2", "3"])), 0),
-                         ("0", "1", "2", "3"))
-        with self.assertRaisesRegex(ValueError, "does not match"):
-            clean.outcomes_for_fingerprint(legacy_digest, 0)
-        self.assertEqual(
-            Case.from_graph({"A": ("low", "middle", "high", "unused")}, events=[("low",), ("high",)]),
-            case,
-        )
-
     def test_rejects_invalid_inputs(self):
         cases = [
-            (("version",), True, "integer 1 or 2"),
-            (("version",), 3, "integer 1 or 2"),
+            (("version",), True, "integer 2"),
+            (("version",), 1, "integer 2"),
+            (("version",), 3, "integer 2"),
             (("graph", "observed"), [], "at least one node"),
             (("graph", "observed", 1, "id"), "B", "duplicate graph id"),
             (("graph", "sources", 1, "id"), "X", "duplicate graph id"),

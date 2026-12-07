@@ -10,7 +10,7 @@ from itertools import product
 import json
 from pathlib import Path
 
-from classical_supports import Case, discover_anchor_cover, evaluate_inequality, verify_anchor_cover
+from classical_supports import Case, discover_witness, evaluate_inequality, verify
 
 
 HERE = Path(__file__).resolve().parent
@@ -39,10 +39,10 @@ def run(discover=False):
     if sum(pure) != 1 or set(case.events) != {e for e, p in zip(atoms, pure) if p}:
         raise ValueError("case differs from the Born support")
     if discover:
-        anchor = discover_anchor_cover(case, max_anchors=2)
+        anchor = discover_witness(case, goal="readable", from_refutation=True, max_anchors=2)
     else:
         anchor = json.loads((HERE / "receipts/bell-hardy-anchor.json").read_text())
-    if not verify_anchor_cover(case, anchor):
+    if not verify(case, anchor):
         raise ValueError("cover proof failed replay")
 
     noisy = born_law(Fraction(1, 128))

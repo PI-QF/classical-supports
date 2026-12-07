@@ -11,17 +11,11 @@ from classical_supports.model import Case
 
 
 def make_case(cards, parents, sources, support):
-    return Case.from_dict({
-        "version": 1,
-        "graph": {
-            "observed": [
-                {"id": name, "outcomes": list(map(str, range(size))), "parents": parents.get(name, [])}
-                for name, size in cards.items()
-            ],
-            "sources": [{"id": str(i), "children": list(children)} for i, children in enumerate(sources)],
-        },
-        "support": {"order": list(cards), "events": [list(map(str, row)) for row in support]},
-    })
+    return Case.from_graph(
+        tuple(cards), cardinalities=tuple(cards.values()), events=support,
+        arrows=[(parent, child) for child, group in parents.items() for parent in group],
+        sources={str(i): list(children) for i, children in enumerate(sources)},
+    )
 
 
 def reference(grid, tables, limit):

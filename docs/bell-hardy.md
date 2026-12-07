@@ -21,7 +21,7 @@ The pure state's violation is $1/576$. Replace the state by $(1-e)|\psi\rangle\l
 
 The search uses the ideal support. The exact validity proof checks all classical response tables, so the same inequality applies after the three ideal zeros become positive.
 
-From the repository root, replay the saved proof and calculate the exact Born probabilities with the standard library. To repeat discovery with PySAT installed, add `--discover`.
+From the repository root, replay the saved proof and calculate the exact Born probabilities with the standard library. To repeat discovery with PySAT installed, add `--discover`. The script requests the readable witness goal and searches for a full-event refutation with at most two anchors.
 
 ```sh
 python -S -m examples.bell_hardy

@@ -1,4 +1,4 @@
-"""Sparse mixed-domain response contexts compatible with QPC's historical receipts.
+"""Sparse mixed-domain response contexts for indexed source worlds.
 
 The diagonal order, observed-first context order and exactly-one clause variable
 numbering are part of this codec. Slots first mentioned in a cut are allocated

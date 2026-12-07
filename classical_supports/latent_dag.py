@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Sequence
 
 from .model import Case, _children, _named_parents, _names, _observed_names, _sequence, _topological
 
 
 def exogenize(
-    observed: Sequence[str] | Mapping[str, Sequence[str]],
+    observed: Sequence[str],
     hidden: Sequence[str],
     arrows: Iterable[Sequence[str]],
     *,
-    events: Iterable[Sequence[int]] | Iterable[Sequence[str]],
+    events: Iterable[Sequence[int]],
     order: Sequence[str] | None = None,
     cardinalities: Sequence[int] | None = None,
 ) -> Case:
@@ -22,7 +22,6 @@ def exogenize(
     observed arrow or hidden-root incidence when its interior is all hidden.
     The reduction concerns observed distributions with no fixed hidden state
     space sizes. Numeric events and optional cardinalities follow support order.
-    A mapping from node IDs to string alphabets imports a legacy version 1 case.
     """
     observed_names = _observed_names(observed)
     hidden_names = _names(_sequence(hidden, "hidden"), "hidden")

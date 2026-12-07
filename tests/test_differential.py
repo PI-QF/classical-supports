@@ -9,24 +9,23 @@ from classical_supports.decision import decide, is_compatible, verify_decision
 
 
 def case_with_events(names, cards, parents, sources, events, *, declaration=None, order=None):
-    """Accept events in names order, and encode a named file in different orders."""
+    """Accept events in names order, and write a numeric case in different orders."""
     declaration = names if declaration is None else declaration
     order = names if order is None else order
     positions = {name: i for i, name in enumerate(names)}
     return Case.from_dict({
-        "version": 1,
+        "version": 2,
         "graph": {
             "observed": [
-                {"id": name,
-                 "outcomes": [f"{name}-{i}" for i in range(cards[positions[name]])],
-                 "parents": list(parents.get(name, ()))}
+                {"id": name, "parents": list(parents.get(name, ()))}
                 for name in declaration
             ],
             "sources": [{"id": source, "children": list(children)} for source, children in sources],
         },
         "support": {
             "order": list(order),
-            "events": [[f"{name}-{e[positions[name]]}" for name in order] for e in sorted(events)],
+            "cardinalities": [cards[positions[name]] for name in order],
+            "events": [[e[positions[name]] for name in order] for e in sorted(events)],
         },
     })
 

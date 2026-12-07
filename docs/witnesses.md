@@ -1,55 +1,99 @@
-# From a Boolean obstruction to an observed inequality
+# From a support obstruction to a probability inequality
 
-Suppose a response table is required to produce each event in a set of anchors, on separate draws of the hidden sources. A SAT refutation says that some recombination must then produce a forbidden event. To convert this into an inequality, specify the actual draws, prove an implication on those draws, and take probabilities. The probability of a branch conclusion can involve observations that were never a complete event in the original SAT formula.
+A support lists the outcomes that can occur. An observed distribution gives their probabilities. To turn an impossible classical support into a noise-tolerant test, choose a positive event on named source draws, prove that it forces one or more observable conclusions, and take expectations. The resulting inequality holds for **every** classical distribution on the graph. The outcomes used to find it can acquire positive probability in the experiment.
 
-## Start with the indexed SAT cuts
+## Independent bits
 
-Run `decide(case, mode="fraser", minimize_cuts=True)` for an indexed refutation, then pass it to `cover_from_refutation`. Alternatively, `discover_anchor_cover` tries smaller subsets of occurring events while keeping the original allowed support fixed. A positive assignment to a subset can be compatible even if the full support is impossible.
+Suppose $A(X)$ and $B(Y)$ have independent sources, and the proposed support is $00,11$. Draw the two complete events on independent runs. Keep only $A(X_0)=0$ from the first and $B(Y_1)=1$ from the second. These two facts already give the outcome $01$ on the recombined world $(X_0,Y_1)$. Therefore
 
-With $k$ distinct full-event anchors, a diagonal in a fixed order has probability $\prod_j p(e_j)$. The $k!$ placements obtained by a common permutation of their labels are disjoint. For each placement, at least one forbidden indexed cut of the refutation must hold. Pool the placements before taking a union bound. A cut's vector of source labels has an equality pattern; if it uses $d$ distinct labels, its orbit has size $k!/(k-d)!$. Charge each distinct pair of forbidden outcome and equality pattern once, with coefficient $1/(k-d)!$ after division by $k!$. Diagonal cuts can be discarded because each diagonal is already required to produce an allowed anchor. Validity follows by replaying the indexed proof and counting placements, even if the display has different coefficients for different forbidden events.
+$$p_A(0)p_B(1)\le p_{AB}(01).$$
 
-If the certificate uses the entire off-diagonal grid the common bound is $(k^m-k)/k!$, with $m$ the number of independently recombined sources. Fraser uses $k$ labels per source when there are $k$ anchors. The number of sources is determined by the graph. Triangle W has $m=k=3$ and the coefficient is four. An independently certified unit-coefficient inequality with the same antecedent and forbidden terms is stronger there. Applying a unit charge to a collection of distinct placements requires its own proof.
+For classical independent bits the two sides are equal. For the target assigning mass $1/2$ to each diagonal event they are $1/4$ and zero. Mixing that target with a fraction $e$ of uniform noise leaves a gap of $(1-e)/4$. The search can equivalently return the inequality for $10$.
 
-The `weighted` search keeps the full-event antecedent and optimizes charges for forbidden complete outcomes. It can improve coefficients, but its admissible terms already prescribe which marginals appear. Two more examples show where the greater gain comes from.
+~~~sh
+classical-supports witness examples/independent-bits.json -o bits.json
+classical-supports explain examples/independent-bits.json bits.json
+~~~
 
-## Independent bits: erase two anchor literals
+## A response with an observed parent
 
-In [independent-bits.json](../examples/independent-bits.json), the proposed support contains 00 and 11. Write the devices as $A(X)$ and $B(Y)$ with independent draws. The full anchors fix $A(X_0)=B(Y_0)=0$ and $A(X_1)=B(Y_1)=1$. The recombination $(X_0,Y_1)$ already gives 01 using just one literal from each anchor. The resulting inequality is
+In the instrumental graph, $A$ reads the independently generated setting $X$ and the shared source $U$. The device $B$ reads $A$ and $U$. Consider two runs with the same value of $U$. If they produce the same $A$, the two outputs of $B$ must agree. If their $A$ values differ, both outputs of $B$ remain possible.
 
-$$ p_A(0)p_B(1) \le p_{AB}(01). $$
+The proof branches on an unknown parent value and checks every possible outcome. A leaf identifies either a charged conclusion or a contradiction at identical direct inputs. On the uniform distribution supported on $000,101$ in $X,A,B$ order, the generated tree has gap $1/4$. Its conclusions are priced at their unconditional probabilities. Conditioning on the path could correlate sources that were originally independent. [Instrumental case](../examples/instrumental.json)
 
-Independent bits satisfy equality. The target assigning one half to each diagonal event gives a gap of $1/4$. After mixing with uniform noise of fraction $e$, the gap is $(1-e)/4$. By symmetry the search may print the companion event 10. Run `classical-supports cover examples/independent-bits.json` to inspect the selected placement.
-
-## Instrumental graph: backtrack on a response with an observed parent
-
-In [instrumental.json](../examples/instrumental.json), $X$ has independent private randomness, $A$ reads $X$ and the shared source $U$, and $B$ reads $A$ and $U$. If two runs use the same $U$ and produce the same $A$, the two values of $B$ must agree. If their $A$ values differ, the equality of $U$ alone cannot eliminate that branch. The search tracks the parent outcome in each run, even when the antecedent omits that parent.
-
-```sh
-classical-supports cover examples/instrumental.json -o instrument.json
+~~~sh
+classical-supports witness examples/instrumental.json -o instrument.json
 classical-supports explain examples/instrumental.json instrument.json
-```
+~~~
 
-At a split, take each possible outcome in the declared alphabet. A leaf either identifies a conjunction already forced by that path or shows two incompatible responses at the same local inputs. The checker replays all children. The conclusion probabilities use the unconditional observed law. Conditioning the hidden sources on the split could introduce dependencies that break a proposed factorization.
+## Triangle W and the readable tree
 
-## Triangle W: shorten a root and extend its conclusions
+The triangle graph has independent sources $X$ for $AB$, $Y$ for $BC$ and $Z$ for $AC$. The W support is $100,010,001$. Retain the one-valued output from each of three independent runs. Name these outputs $P=A(X_a,Z_a)$, $Q=B(X_b,Y_b)$ and $R=C(Y_c,Z_c)$. The root event $P=Q=R=1$ has probability $p_A(1)p_B(1)p_C(1)$.
 
-W has support $100,010,001$. Use three independent runs, retaining only the one-valued output from each. Write $P=A(X_a,Z_a)$, $Q=B(X_b,Y_b)$ and $R=C(Y_c,Z_c)$. Pick the recombined triangle $D=A(X_a,Z_c)$, $E=B(X_a,Y_b)$, $F=C(Y_b,Z_c)$. The projected root $P=Q=R=1$ has probability $p_A(1)p_B(1)p_C(1)$. A case split on its central triangle gives four leaves:
+Now recombine three draws into a central triangle with outputs $D=A(X_a,Z_c)$, $E=B(X_a,Y_b)$ and $F=C(Y_b,Z_c)$. The following split covers every way the root can hold.
 
-| Condition | Conclusion on that branch | Unconditional price |
+| Branch condition | Forced conclusion | Probability charged |
 | --- | --- | --- |
 | $D=1$ | $D=R=Q=1$ | $p_{AC}(11)p_B(1)$ |
 | $D=0,E=1$ | $E=P=R=1$ | $p_{AB}(11)p_C(1)$ |
 | $D=E=0,F=1$ | $F=Q=P=1$ | $p_{BC}(11)p_A(1)$ |
 | $D=E=F=0$ | $D=E=F=0$ | $p_{ABC}(000)$ |
 
-In the first leaf, $D$ and $R$ share $Z_c$ exactly as in an observed $AC$ pair. $Q$ uses independent draws, and its value is already known from the root. Including it reduces the price of that leaf. The same argument applies to the other nonzero leaves. This gives the Spiral inequality printed in the README. The generated proof can choose equivalent labels or split orders. [Inflation paper, Example 6 and the possibilistic derivation](https://arxiv.org/abs/1609.00672)
+In the first row $D,R$ share $Z_c$ exactly as an observed $AC$ pair would. The already known output $Q$ uses independent draws and can be added to the conclusion. Its factor makes the charged probability smaller. Summing the four prices bounds the root. At $10\%$ white noise the gap is $33/8000$. [Wolfe, Spekkens and Fritz, Example 6 and Eqs. (40)–(43), (63)–(64)](https://arxiv.org/abs/1609.00672)
 
-At 10% white noise the projected cover gives a positive gap of $33/8000$. Its white-noise crossing is 11.2135%. With the three full-event anchors fixed, optimizing the weights gives a crossing of 5.6050%. Both calculations use the same noise family. The difference measures what is gained by shortening the root and extending the conclusions.
+## Four W noise tolerances
 
-## Where the backtracking lives
+Let $P_e=(1-e)W+eU$, with $W$ uniform on the three support events and $U$ uniform on all eight outcomes. For an inequality define $g(e)$ as its left side minus its right side at $P_e$. The first zero of $g$ ends the interval of strict violation starting at $e=0$.
 
-[decision.py](../classical_supports/decision.py) calls native Glucose4 through PySAT. Its model or RUP proof suffices to decide the support. Solver literals encode response bits and can also encode district blockers. Their learned-clause history alone does not identify the cheapest observable marginal. [covers.py](../classical_supports/covers.py) and [_cover_search.py](../classical_supports/_cover_search.py) implement a separate search over named physical events. They project anchors, form layouts, price legal factorizations, select a covering family and construct the case-split tree. The package constructs this tree separately from the SAT trace. The optional weighted Fraser path can also fit and certify coefficients on a fixed anchor set. [Weighted full-anchor witnesses](weighted.md)
+| Search and proof | Exact gap $g(e)$ | First zero |
+| --- | --- | ---: |
+| Full-event anchor guarantee | $((1-e)/3+e/8)^3-19e/32$ | 5.60496% |
+| Readable projected tree | $(e^3-21e^2-69e+8)/216$ | 11.21355% |
+| Fractional, single placement | $(2e^3-15e^2-138e+16)/432$ | 11.45378% |
+| Fractional, pooled placements | $(8e^3+75e^2-336e+64)/1728$ | 19.95542% |
 
-## An actual quantum violation
+The full-anchor guarantee keeps the three complete W outcomes and optimizes the guaranteed charge on forbidden complete outcomes. Antecedent relaxation changes the left side to the product of the three one-party marginals. With this root, the readable proof charges a whole unit for each of four conclusions. A fractional proof can split a unit of charge across several simultaneously true conclusions. Pooling counts several copies of the root and conclusions on the same deterministic assignment. Each copy has the same observable probability as its representative. [How the fractional proof is checked](covers.md)
 
-In the Bell graph, independent settings select two local measurements and a shared source supplies the qubits. Run `python -m examples.bell_hardy --discover` to regenerate the anchor proof. The full-event search gives a strict gap of $1/576$ on the pure state. Because probability polynomials are continuous, a sufficiently small admixture of white noise preserves the violation while giving all sixteen outcomes positive mass. [Exact model, measurements and noisy replay](bell-hardy.md)
+From the repository root, install the optional optimizer and generate all four receipts. Each fractional run examines one proposed root and its first layout, a complete 12-site grid with two labels at each source.
+
+~~~sh
+python -m pip install -e '.[witness]'
+W=examples/triangle-w.json
+classical-supports witness "$W" --goal anchor_guarantee -o full.json
+classical-supports witness "$W" --goal readable -o tree.json
+classical-supports witness "$W" --goal white_noise --placements single \
+    --noise-levels 113/1000 --max-roots 1 --max-layouts 1 -o single.json
+classical-supports witness "$W" --goal white_noise --placements pooled \
+    --noise-levels 19/100 --max-roots 1 --max-layouts 1 -o pooled.json
+classical-supports verify "$W" pooled.json
+~~~
+
+The two noise levels supply distributions at which to fit the coefficients. The first zero of each resulting polynomial is computed independently. The same calculation works on any of the saved inequalities.
+
+~~~python
+import json
+from fractions import Fraction
+from pathlib import Path
+from classical_supports import Case, noise_crossing, verify
+
+case = Case.from_json(Path("examples/triangle-w.json").read_text())
+for name in ("full", "tree", "single", "pooled"):
+    receipt = json.loads(Path(name + ".json").read_text())
+    assert verify(case, receipt)
+    cross = noise_crossing(case, receipt["inequality"])
+    low, high = map(Fraction, cross["interval"])
+    print(name, f"{100 * float((low + high)/2):.5f}%")
+~~~
+
+## A quantum violation with all outcomes present
+
+In the Bell example independent fair coins select settings $X,Y$. A shared source sends one qubit to each party. On the state $(|00\rangle-|01\rangle-|10\rangle)/\sqrt{3}$, setting zero uses the plus/minus basis and setting one the computational basis. Output zero labels the first ray. The resulting joint distribution in $X,Y,A,B$ order has zeros $0100,1000,1111$.
+
+A two-anchor refutation gives $p_{0000}p_{1100}\le p_{0100}+p_{1000}+p_{1111}$. The left side is $(1/48)(1/12)=1/576$. Replacing a fraction $e$ of the state by the maximally mixed state gives gap $(4-425e-2e^2)/2304$. At $e=1/128$ every one of the sixteen outcomes has positive mass and the inequality is still violated. The script evaluates the actual Born probabilities, including the independent settings. [Measurements, probability table and exact noisy check](bell-hardy.md)
+
+~~~sh
+classical-supports witness examples/bell-hardy.json --from-refutation \
+    --max-anchors 2 -o hardy.json
+classical-supports verify examples/bell-hardy.json hardy.json
+python -m examples.bell_hardy --discover
+~~~

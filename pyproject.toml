@@ -19,8 +19,8 @@ test = ["pytest>=8", "scipy>=1.11", "networkx>=2.8"]
 [project.scripts]
 classical-supports = "classical_supports.cli:main"
 
-[tool.setuptools]
-packages = ["classical_supports"]
+[tool.setuptools.packages.find]
+include = ["classical_supports", "classical_supports.*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

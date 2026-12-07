@@ -1,10 +1,12 @@
 """Exact evaluation of certificates on observed probability distributions."""
 
 from fractions import Fraction
+from functools import cache
 from itertools import product
 from math import prod
 import re
 import sys
+from unicodedata import decimal
 
 
 def rational(value):
@@ -14,10 +16,17 @@ def rational(value):
     if type(value) is str and ("e" in value.lower()):
         # Fraction expands scientific notation to an integer power of ten.
         # Apply the interpreter's decimal conversion limit before expansion.
-        exponent = re.search(r"[eE]([+-]?[0-9_]+)\s*$", value)
-        limit = sys.get_int_max_str_digits()
-        if exponent and limit and abs(int(exponent.group(1))) > limit:
-            raise ValueError("decimal exponent exceeds Python's integer conversion limit")
+        exponent = re.search(r"[eE]([+-]?[\d_]+)\s*$", value)
+        if exponent:
+            # Keep the default guard when a process opts out of Python's cap.
+            # Compare decimal digits before parsing an arbitrarily long exponent.
+            limit = str(sys.get_int_max_str_digits() or sys.int_info.default_max_str_digits)
+            digits = exponent.group(1).lstrip("+-").replace("_", "")
+            if not digits.isascii():
+                digits = "".join(str(decimal(ch)) for ch in digits)
+            magnitude = digits.lstrip("0") or "0"
+            if (len(magnitude), magnitude) > (len(limit), limit):
+                raise ValueError("decimal exponent exceeds the rational parser's digit limit")
     try:
         return Fraction(value)
     except (ValueError, ZeroDivisionError) as error:
@@ -47,20 +56,29 @@ def noisy_support(case, noise):
                  for event in product(*(range(d) for d in case.cards)))
 
 
+def term_evaluator(case, masses):
+    """Price immutable marginal products under one exact observed distribution."""
+    probabilities = distribution(case, masses)
+    outcomes = product(*(range(card) for card in case.cards))
+    positive = tuple((event, p) for event, p in zip(outcomes, probabilities) if p)
+
+    @cache
+    def marginal(factor):
+        return sum((p for event, p in positive if all(event[v] == a for v, a in factor)),
+                   Fraction())
+
+    @cache
+    def price(term):
+        return prod((marginal(factor) for factor in term), start=Fraction(1))
+    return price
+
+
 def evaluate_inequality(case, inequality, target):
     """Return lhs, rhs and lhs minus rhs for a verified observable inequality."""
-    p = distribution(case, target)
-    weights = [(e, w) for e, w in zip(product(*(range(d) for d in case.cards)), p) if w]
-    marginals = {}
-
-    def marginal(pattern):
-        key = tuple(map(tuple, pattern))
-        if key not in marginals:
-            marginals[key] = sum((w for e, w in weights if all(e[v] == a for v, a in key)), Fraction())
-        return marginals[key]
+    price = term_evaluator(case, target)
 
     def side(terms):
-        return sum((rational(c) * prod(marginal(f) for f in factors)
+        return sum((rational(c) * price(tuple(tuple(map(tuple, f)) for f in factors))
                     for c, factors in terms), Fraction())
 
     lhs = side(inequality["lhs"])
