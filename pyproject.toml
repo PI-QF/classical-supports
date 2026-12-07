@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "classical-supports"
+version = "0.1.0"
+description = "Classical causal support compatibility and verifiable inflation witnesses"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["python-sat>=1.8.dev13,<2"]
+
+[project.optional-dependencies]
+witness = ["scipy>=1.11"]
+perf = ["numpy>=1.24", "numba>=0.59"]
+test = ["pytest>=8", "scipy>=1.11"]
+
+[project.scripts]
+classical-supports = "classical_supports.cli:main"
+
+[tool.setuptools]
+packages = ["classical_supports"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

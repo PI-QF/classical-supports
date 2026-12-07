@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "graph": {
+    "observed": [
+      {
+        "id": "X",
+        "outcomes": [
+          "0",
+          "1"
+        ],
+        "parents": []
+      },
+      {
+        "id": "A",
+        "outcomes": [
+          "0",
+          "1"
+        ],
+        "parents": [
+          "X"
+        ]
+      },
+      {
+        "id": "B",
+        "outcomes": [
+          "0",
+          "1"
+        ],
+        "parents": [
+          "A"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "U",
+        "children": [
+          "A",
+          "B"
+        ]
+      }
+    ]
+  },
+  "support": {
+    "order": [
+      "X",
+      "A",
+      "B"
+    ],
+    "events": [
+      [
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "1",
+        "0",
+        "1"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+# Weighted full-anchor witnesses
+
+A Fraser obstruction identifies complete supported outcomes that cannot occur on different diagonal runs without a forbidden outcome on some recombination. The weighted program chooses how much to charge for each forbidden outcome and off-diagonal label pattern. It works with the observed arrows, independent sources, and named finite alphabets in the [case format](format.md).
+
+## Build a witness
+
+Install the optional numerical optimizer with `python -m pip install -e '.[witness]'`. From the repository root:
+
+~~~python
+import json
+from pathlib import Path
+
+from classical_supports.model import Case
+from classical_supports.probability import evaluate_inequality, named_inequality, noisy_support
+from classical_supports.weighted import discover_weighted_cover, verify_weighted_cover
+
+case = Case.from_json(Path("examples/triangle-w.json").read_text())
+certificate = discover_weighted_cover(case)
+assert certificate["status"] == "witness"
+assert certificate["rho"] == "2/57"
+assert certificate["optimal"]
+assert verify_weighted_cover(case, certificate)
+
+print(named_inequality(case, certificate["inequality"]))
+print(evaluate_inequality(case, certificate["inequality"], noisy_support(case, "1/20")))
+Path("triangle-w-weighted-proof.json").write_text(json.dumps(certificate, indent=2) + "\n")
+~~~
+
+By default, all support events serve as anchors. Pass `anchors=` with a list of distinct encoded events to fix a subset. The routine orders the list canonically and leaves every event in the original support allowed on recombinations. It does not search subsets. To obtain a smaller refuting subset first, use a checked [anchor-cover](../classical_supports/anchors.py) result and take its refutation's `required` events. A reported `unknown` includes a reason, such as a resource cap or a table that realizes the selected anchors and avoids every forbidden outcome.
+
+## Count occurrences and optimize the budget
+
+Let $k$ be the number of distinct anchors and let $\mathcal T$ be the deterministic response tables fixed to those anchor outcomes on the $k$ diagonals. In the off-diagonal world $(2,0,2)$, the pattern of equal source labels is $(0,1,0)$. A common permutation of all the labels gives other worlds in the same group $G$. If the pattern uses $b$ distinct labels, its group has size $m_G=k!/(k-b)!$.
+
+For each group $G$ and complete forbidden outcome $f$, count the fraction of its worlds realizing $f$ on table $t$:
+$$
+ a_{Gf,t}=\frac{\#\{\text{worlds in }G\text{ giving }f\text{ on }t\}}{m_G}.
+$$
+Nonnegative charges $c_{Gf}$ have total budget at most one. The optimizer maximizes $\rho$ subject to
+$$
+ \sum_{G,f}c_{Gf}a_{Gf,t}\ge\rho\qquad (t\in\mathcal T).
+$$
+The original distribution supplies the same probability $p(f)$ at every unconditioned world. The unordered anchor event has probability $k!\prod_j p(e_j)$, since the $k!$ distinct orders use independent diagonal runs. The guaranteed cost is the same under a common label permutation. Taking expectations gives
+$$
+ k!\rho\prod_j p(e_j)\le\sum_{G,f}c_{Gf}p(f).
+$$
+The certificate divides both sides by $k!\rho$. This normalization uses fractions of placements in the budget and sums group charges by observed outcome only after the proof.
+
+On W, three sources with three labels give nine local response entries per party. Three diagonal responses per party are fixed, leaving eighteen binary entries and $2^{18}$ anchored tables. The computed optimum yields
+$$
+ p_{100}p_{010}p_{001}\le\tfrac34p_{000}+p_{011}+p_{101}+p_{110}+p_{111}.
+$$
+With uniform W mixed with a fraction $\epsilon$ of uniform noise on eight outcomes, the left side is $((1-\epsilon)/3+\epsilon/8)^3$ and the right side is $19\epsilon/32$. At $\epsilon=1/20$ the left side is $(31/96)^3$ and the right side is $19/640$, giving a strict violation. The inequality is violated strictly below its crossing at $\epsilon\simeq0.05604962$ on this family. This is an optimum for the selected full anchors and groups of complete forbidden outcomes. Projected antecedents and marginal products give different optimization problems.
+
+## Replay and limits
+
+A weighted certificate records the positive charges, the guaranteed charge $\rho$, the case fingerprint, the anchors, and the normalized observable inequality. Replay rebuilds the response table space, recomputes the occurrence fractions, and checks the guaranteed charge with integer arithmetic after clearing denominators. It reconstructs the observable inequality from those charges.
+
+An optimum additionally has a rational probability mixture of anchored tables for which every row mean is at most $\rho$. Any admissible charge vector has mean charge at most $\rho$ on this mixture, so its minimum over tables is also at most $\rho$. Replay recomputes each mixture table and checks this separate bound. A table is encoded by its mixed-radix index in the free response slots after fixing the diagonals.
+
+SciPy proposes charges and table weights. The result can carry `optimal: false` if only a valid positive floor is available. Without SciPy, discovery uses equal charge per indexed forbidden occurrence and checks its floor exactly. NumPy speeds up counting and exact integer verification when available. The scalar path uses the same graph response evaluator and mixed-radix order. Replay does not require SciPy.
+
+The Python API has limits for `max_tables`, `max_worlds`, `max_entries`, `max_rows`, and `max_matrix_entries`. The last limit caps the number of table–row cells before profiles with identical counts are merged. The default table limit of 262,144 includes the W example. The implementation also caps observed outcomes and response evaluations. An optional `time_limit` in seconds limits search and replay at their checkpoints. If optimization hits a limit after proving a positive equal-cost floor, discovery can return that checked witness.

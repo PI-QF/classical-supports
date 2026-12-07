@@ -1,0 +1,15 @@
+# Isolated, optional benchmark environment for the pinned reference adapters.
+igraph==1.0.0
+llvmlite==0.47.0
+methodtools==0.4.7
+networkx==3.5
+numba==0.65.1
+numpy==2.3.5
+progressbar2==4.5.0
+python-sat==1.9.dev26
+python-utils==5.0.0
+scipy==1.18.1
+six==1.17.0
+texttable==1.7.4
+typing-extensions==4.16.0
+wirerope==1.0.0

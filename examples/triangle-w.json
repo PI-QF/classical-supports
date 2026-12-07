@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "graph": {
+    "observed": [
+      {
+        "id": "A",
+        "outcomes": [
+          "0",
+          "1"
+        ],
+        "parents": []
+      },
+      {
+        "id": "B",
+        "outcomes": [
+          "0",
+          "1"
+        ],
+        "parents": []
+      },
+      {
+        "id": "C",
+        "outcomes": [
+          "0",
+          "1"
+        ],
+        "parents": []
+      }
+    ],
+    "sources": [
+      {
+        "id": "AB",
+        "children": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "id": "BC",
+        "children": [
+          "B",
+          "C"
+        ]
+      },
+      {
+        "id": "CA",
+        "children": [
+          "C",
+          "A"
+        ]
+      }
+    ]
+  },
+  "support": {
+    "order": [
+      "A",
+      "B",
+      "C"
+    ],
+    "events": [
+      [
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "1",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "1"
+      ]
+    ]
+  }
+}

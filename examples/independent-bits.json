@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "graph": {
+    "observed": [
+      {
+        "id": "A",
+        "outcomes": [
+          "0",
+          "1"
+        ],
+        "parents": []
+      },
+      {
+        "id": "B",
+        "outcomes": [
+          "0",
+          "1"
+        ],
+        "parents": []
+      }
+    ],
+    "sources": []
+  },
+  "support": {
+    "order": [
+      "A",
+      "B"
+    ],
+    "events": [
+      [
+        "0",
+        "0"
+      ],
+      [
+        "1",
+        "1"
+      ]
+    ]
+  }
+}

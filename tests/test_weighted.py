@@ -1,0 +1,120 @@
+"""Verification and graph-general discovery for weighted full-anchor certificates."""
+
+from copy import deepcopy
+from fractions import Fraction
+from importlib.util import find_spec
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+from classical_supports.model import Case
+from classical_supports.probability import evaluate_inequality, named_inequality, noisy_support
+from classical_supports.weighted import (
+    _Tables, _anchors, _config, _numpy, discover_weighted_cover, verify_weighted_cover,
+)
+
+
+def example(name):
+    return Case.from_json((Path(__file__).parents[1] / "examples" / f"{name}.json").read_text())
+
+
+class WeightedTest(unittest.TestCase):
+    def test_dependency_free_named_multicardinality_case(self):
+        case = Case.from_graph(
+            {"A": ("red", "green", "blue"), "B": ("no", "yes")},
+            events=(("red", "no"), ("blue", "yes")),
+        )
+        with patch("classical_supports.weighted._numpy", return_value=None):
+            cert = discover_weighted_cover(case, anchors=((2, 1), (0, 0)))
+            self.assertEqual(cert["status"], "witness")
+            self.assertEqual(cert["anchors"], [[0, 0], [2, 1]])
+            self.assertEqual(cert["rho"], "1/4")
+            self.assertFalse(cert["optimal"])
+            self.assertTrue(verify_weighted_cover(case, cert))
+        self.assertEqual(
+            named_inequality(case, cert["inequality"])["lhs"][0]["factors"],
+            [{"A": "red", "B": "no"}, {"A": "blue", "B": "yes"}],
+        )
+        self.assertEqual(
+            evaluate_inequality(case, cert["inequality"], noisy_support(case, 0)),
+            (Fraction(1, 4), Fraction(0), Fraction(1, 4)),
+        )
+
+    @unittest.skipIf(find_spec("numpy") is None, "NumPy is optional")
+    def test_mixed_radix_vectorization_respects_observed_parents(self):
+        case = Case.from_graph(
+            {"B": ("a", "b", "c"), "A": ("0", "1"), "X": ("x", "y", "z")},
+            arrows=(("X", "A"), ("A", "B")),
+            sources={"U": ("A", "B")},
+            events=(("a", "0", "x"), ("c", "0", "z")),
+        )
+        scope = _config({"max_tables": 500, "max_worlds": 20, "max_entries": 30,
+                         "max_rows": 100, "max_matrix_entries": 10_000})
+        model = _Tables(case, _anchors(case, None), scope, None)
+        self.assertGreater(model.table_count, 1)
+        for start, batch in model.batches(None, _numpy()):
+            self.assertEqual([tuple(row) for row in batch],
+                             [model.counts(start + i) for i in range(len(batch))])
+        cert = discover_weighted_cover(case)
+        self.assertTrue(verify_weighted_cover(case, cert))
+        with patch("classical_supports.weighted._numpy", return_value=None):
+            self.assertTrue(verify_weighted_cover(case, cert))
+
+    @unittest.skipIf(find_spec("scipy") is None, "SciPy is optional")
+    def test_triangle_w_exact_optimum_and_observable_lift(self):
+        case = example("triangle-w")
+        cert = discover_weighted_cover(case)
+        self.assertEqual(cert["status"], "witness")
+        self.assertEqual(cert["rho"], "2/57")
+        self.assertTrue(cert["optimal"])
+        self.assertTrue(verify_weighted_cover(case, cert))
+        lhs, rhs, gap = evaluate_inequality(case, cert["inequality"], noisy_support(case, "1/20"))
+        self.assertEqual(lhs, Fraction(31, 96) ** 3)
+        self.assertEqual(rhs, Fraction(19, 640))
+        self.assertGreater(gap, 0)
+        self.assertEqual([r["coefficient"] for r in named_inequality(case, cert["inequality"])["rhs"]],
+                         ["3/4", "1", "1", "1", "1"])
+        corrupt = deepcopy(cert)
+        corrupt["mixture"][0][1] = "1"
+        self.assertFalse(verify_weighted_cover(case, corrupt))
+
+    def test_verifier_rejects_modified_certificates(self):
+        case = example("independent-bits")
+        cert = discover_weighted_cover(case)
+        self.assertTrue(verify_weighted_cover(case, cert))
+        corruptions = [
+            (("version",), True),
+            (("rho",), "1"),
+            (("anchors", 0, 0), True),
+            (("charges", 0, "pattern", 0), False),
+            (("charges", 0, "pattern"), [0, 0]),
+            (("charges", 0, "event"), [0, 0]),
+            (("charges", 0, "weight"), "100/2"),
+            (("inequality", "lhs", 0, 1, 0, 0, 0), False),
+            (("scope", "max_tables"), 1_048_577),
+        ]
+        for path, replacement in corruptions:
+            with self.subTest(path=path):
+                corrupt = deepcopy(cert)
+                target = corrupt
+                for key in path[:-1]:
+                    target = target[key]
+                target[path[-1]] = replacement
+                self.assertFalse(verify_weighted_cover(case, corrupt))
+
+    def test_resource_limits_and_anchor_misses(self):
+        w = example("triangle-w")
+        limited = discover_weighted_cover(w, max_tables=10)
+        self.assertEqual((limited["status"], limited["reason"]), ("unknown", "anchored table limit"))
+        self.assertFalse(verify_weighted_cover(w, limited))
+        miss = discover_weighted_cover(w, anchors=w.events[:2])
+        self.assertEqual(miss["status"], "unknown")
+        self.assertIn("avoids all forbidden", miss["reason"])
+        timed = discover_weighted_cover(w, time_limit=0)
+        self.assertEqual((timed["status"], timed["reason"]), ("unknown", "time limit"))
+        with self.assertRaisesRegex(ValueError, "distinct"):
+            discover_weighted_cover(w, anchors=(w.events[0],) * 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
