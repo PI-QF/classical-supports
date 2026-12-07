@@ -117,3 +117,11 @@ def test_explicit_empty_separation_set_and_identity_need_no_group_enumeration():
     identity = tuple(range(18))
     assert list(classify_supports(case, 1, esep_relations=(), visible_automorphisms=[identity],
                                   max_separation_checks=0, max_permutations=1)) == [(0, 'compatible', 'decision')]
+
+
+def test_named_graph_with_cardinalities_needs_no_input_support():
+    from classical_supports import classify_graph_supports
+    result = classify_graph_supports(('X', 'A', 'B'), 3, cardinalities=(2, 3, 2),
+                                     arrows=[('X', 'A'), ('A', 'B')], sources={'U': ('A', 'B')},
+                                     beyond='esep')
+    assert [number for number, status, _ in result if status == 'incompatible'] == [31, 43]

@@ -2,6 +2,19 @@
 
 A catalogue holds the graph and its observed cardinalities fixed and varies the support over all sets of exactly `k` distinct events. Use a named case with the desired graph and cardinalities. Its supplied event rows only describe the input example. The catalogue generates the rows for each query.
 
+With graph data already in Python, supply the ordered variable names, cardinalities, arrows and latent child sets directly. This query finds the two incompatible three-event representatives of a mixed-cardinality instrumental graph that survive e-separation.
+
+```python
+from classical_supports import classify_graph_supports
+
+results = classify_graph_supports(
+    ("X", "A", "B"), 3, cardinalities=(2, 3, 2),
+    arrows=[("X", "A"), ("A", "B")], sources={"U": ("A", "B")},
+    beyond="esep",
+)
+assert [code for code, status, _ in results if status == "incompatible"] == [31, 43]
+```
+
 ## An instrumental graph
 
 The example has arrows `X → A → B` and independent hidden roots, including one shared by `A` and `B`. Each variable has two outcomes. The following commands list incompatible three-event supports and distinguish those that survive the separation tests.

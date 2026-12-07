@@ -462,3 +462,13 @@ def classify_supports(case, n, *, symmetry='graph', beyond=None, visible_automor
                 yield number, 'unknown', 'decision'
             else:
                 yield number, 'compatible' if feasible else 'incompatible', 'decision'
+
+
+def classify_graph_supports(observed, n, *, cardinalities, arrows=(), sources=None, **options):
+    """Classify one size directly from a named graph and its ordered cardinalities."""
+    from .model import Case
+    names = tuple(observed)
+    cards = tuple(cardinalities)
+    graph = Case.from_graph(names, cardinalities=cards, arrows=arrows, sources=sources,
+                            events=[(0,) * len(names)])
+    yield from classify_supports(graph, n, **options)
