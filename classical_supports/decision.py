@@ -1,7 +1,7 @@
 """Decide exact support compatibility and replay its certificates independently of SAT."""
 
 from itertools import product
-from math import isfinite, prod
+from math import isfinite
 from threading import Timer
 from time import monotonic
 
@@ -244,7 +244,7 @@ def _search(case, *, certificate, mode, strategy, required, minimize_cuts, max_w
             common["required"] = [list(row) for row in requirements]
     try:
         _tick(deadline)
-        if strategy != "blockers" and grid.world_count > max_worlds:
+        if grid.forbidden_count and strategy != "blockers" and grid.world_count > max_worlds:
             raise _Limit("world limit")
         slots = sum(grid.entries)
         sparse = storage == "sparse" or (storage == "auto" and strategy != "blockers" and (
@@ -303,7 +303,7 @@ def _search(case, *, certificate, mode, strategy, required, minimize_cuts, max_w
                 stats["cuts"] += 1
 
             if strategy == "eager":
-                missing = prod(case.cards)-len(grid.support)
+                missing = grid.forbidden_count
                 if missing*grid.world_count > max_cuts:
                     raise _Limit("cut limit")
                 if missing:
@@ -342,7 +342,7 @@ def _search(case, *, certificate, mode, strategy, required, minimize_cuts, max_w
                 if strategy == "blockers":
                     if not formula.validates(tables, lambda: _tick(deadline)):
                         raise RuntimeError("district formula admitted a forbidden combination")
-                else:
+                elif grid.forbidden_count:
                     if sparse:
                         bad, checked, used = formula.scan(tables, batch_size, lambda: _tick(deadline))
                     else:
@@ -406,7 +406,7 @@ def verify_decision(case, certificate, *, max_worlds=1_000_000, max_entries=1_00
     sparse = certificate.get("storage") == _sparse.TAG
     if ("storage" in certificate and not sparse) or (sparse and fibers):
         return False
-    if (not fibers and grid.world_count > max_worlds or
+    if (grid.forbidden_count and not fibers and grid.world_count > max_worlds or
             not sparse and (sum(grid.entries) > max_entries or grid.nvars >= 2**31-1)):
         return False
     cards = certificate.get("source_cards")
@@ -450,7 +450,8 @@ def verify_decision(case, certificate, *, max_worlds=1_000_000, max_entries=1_00
         if table is None or "tables" in certificate:
             return False
         return (all(_sparse.evaluate(grid, table, w) == tuple(e) for w, e in zip(anchors, requirements))
-                and all(_sparse.evaluate(grid, table, w) in grid.support for w in grid.worlds()))
+                and (not grid.forbidden_count or
+                     all(_sparse.evaluate(grid, table, w) in grid.support for w in grid.worlds())))
     tables = certificate.get("tables")
     if type(tables) is not list or len(tables) != len(grid.entries):
         return False
@@ -460,6 +461,8 @@ def verify_decision(case, certificate, *, max_worlds=1_000_000, max_entries=1_00
             return False
     if not all(grid.evaluate(tables, w) == tuple(e) for w, e in zip(anchors, requirements)):
         return False
+    if not grid.forbidden_count:
+        return True
     if fibers:
         return formula.validates(tables)
     return all(grid.evaluate(tables, w) in grid.support for w in grid.worlds())

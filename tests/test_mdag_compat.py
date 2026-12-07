@@ -36,10 +36,11 @@ def test_returned_named_ternary_table_replays_each_world():
         st.feasibleQ_from_matrix(allowed, name="solver-does-not-exist")
 
 
-def test_named_core_reports_joint_events_from_distinct_anchors():
+@pytest.mark.parametrize("solver", ["g4", "kissat404"])
+def test_named_core_reports_joint_events_from_distinct_anchors(solver):
     st = SupportTester(((3, 4), (4, 5), (3, 5)), (2,) * 3, 3)
     forbidden_triangle = [(1, 0, 0), (0, 1, 0), (0, 0, 1)]
-    ok, (antecedent, *consequents) = st.feasibleQ_from_matrix(forbidden_triangle, True)
+    ok, (antecedent, *consequents) = st.feasibleQ_from_matrix(forbidden_triangle, True, name=solver)
     assert not ok
     def event(factor):
         return tuple(map(int, re.findall(r"==([0-9]+)", factor)))

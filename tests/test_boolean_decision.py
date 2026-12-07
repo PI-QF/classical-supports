@@ -1,3 +1,4 @@
+from itertools import product
 from pathlib import Path
 from unittest.mock import PropertyMock, patch
 
@@ -70,3 +71,32 @@ def test_sparse_refutations_regenerate_first_visit_numbering(strategy):
     assert not verify_decision(data, dict(r, cuts=[]))
     # Bounded proof/model parsing must not allocate the theoretical dense array.
     assert not verify_decision(data, r, max_entries=1)
+
+
+@pytest.mark.parametrize("storage,strategy", [
+    ("sparse", "lazy"), ("sparse", "eager"), ("dense", "lazy"), ("dense", "eager"),
+    ("dense", "blockers"),
+])
+def test_full_support_checks_anchors_and_domains_without_scanning(storage, strategy):
+    names = tuple("ABCDEF")
+    events = tuple(product(range(2), repeat=len(names)))
+    data = Case.from_graph(names, events=events)
+    with patch.object(Grid, "worlds", side_effect=AssertionError("full support needs no scan")):
+        for required in (None, [events[0], events[-1]], []):
+            options = dict(mode="fraser", strategy=strategy, storage=storage, required=required,
+                           max_worlds=0)
+            cert = decide(data, **options)
+            assert cert["status"] == ("compatible" if required is None else "requirements-satisfied")
+            assert cert["stats"]["scans"] == 0
+            assert verify_decision(data, cert, max_worlds=0)
+            assert is_compatible(data, **options)
+            if required is None:
+                assert cert["stats"]["worlds"] == 64**6
+                if storage == "sparse":
+                    wrong = {"responses": []}
+                    illegal = {"responses": [[0, 0, 2]]}
+                else:
+                    wrong = {"tables": [[0]*64 for _ in names]}
+                    illegal = {"tables": [[2]*64 for _ in names]}
+                assert not verify_decision(data, cert | wrong, max_worlds=0)
+                assert not verify_decision(data, cert | illegal, max_worlds=0)

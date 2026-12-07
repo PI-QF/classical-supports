@@ -8,6 +8,7 @@ class Grid:
     def __init__(self, case, mode, required=None):
         self.case = case
         self.support = set(case.events)
+        self.forbidden_count = prod(case.cards) - len(self.support)
         self.required = case.events if required is None else required
         anchors = [[0] * len(case.sources) for _ in self.required]
         cards = [1] * len(case.sources)

@@ -203,14 +203,25 @@ class SupportTester:
             else:
                 clauses.append(clause)
         self._selector_ids.update(guards)
+        assumptions = [*core_literals, *guards]
         with Solver(bootstrap_with=clauses, **kwargs) as solver:
-            result = solver.solve(assumptions=[*core_literals, *guards])
+            # Some selectable backends (e.g. Kissat) silently ignore assumptions.
+            # Permanent units make the user's backend solve the actual query.
+            for literal in assumptions:
+                solver.add_clause([literal])
+            result = solver.solve()
             if not return_model:
                 return result
             if result:
                 return True, [self.reverse_var(lit) for lit in solver.get_model()
                               if abs(lit) not in self._selector_ids]
-            core = shrink_core(clauses, solver.get_core() or [])
+        # Extract the core from the unguarded query inputs on a backend with
+        # assumption support. Permanent units cannot be used for core extraction.
+        with Solver(name="g4", bootstrap_with=clauses) as core_solver:
+            if core_solver.solve(assumptions=assumptions):
+                raise RuntimeError("solver disagreement on the indexed support query")
+            seed = core_solver.get_core() or assumptions
+        core = shrink_core(clauses, seed)
         positive = set(core) - guards.keys()
         zero = sorted({self.make_P_from_negatives(guards[guard]) for guard in core if guard in guards})
         if _event_groups is None:
