@@ -72,8 +72,8 @@ class WeightedTest(unittest.TestCase):
         self.assertEqual(lhs, Fraction(31, 96) ** 3)
         self.assertEqual(rhs, Fraction(19, 640))
         self.assertGreater(gap, 0)
-        self.assertEqual([r["coefficient"] for r in named_inequality(case, cert["inequality"])["rhs"]],
-                         ["3/4", "1", "1", "1", "1"])
+        rows = named_inequality(case, cert["inequality"])["rhs"]
+        self.assertEqual(sum(Fraction(row["coefficient"]) for row in rows), Fraction(19, 4))
         corrupt = deepcopy(cert)
         corrupt["mixture"][0][1] = "1"
         self.assertFalse(verify_weighted_cover(case, corrupt))
@@ -101,6 +101,20 @@ class WeightedTest(unittest.TestCase):
                     target = target[key]
                 target[path[-1]] = replacement
                 self.assertFalse(verify_weighted_cover(case, corrupt))
+
+    def test_exact_replay_rejects_a_plausible_charge_with_no_coverage(self):
+        case = Case.from_graph(dict.fromkeys(("A", "B", "C"), ("0", "1")),
+                               events=(("0", "0", "0"), ("1", "1", "1")))
+        cert = discover_weighted_cover(case)
+        self.assertTrue(verify_weighted_cover(case, cert))
+        cert["charges"] = [{"pattern": [0, 0, 1], "event": [0, 1, 0], "weight": "1"}]
+        cert["rho"] = "1/2"
+        cert["optimal"] = False
+        cert["mixture"] = []
+        cert["inequality"]["rhs"] = [["1", [[[0, 0], [1, 1], [2, 0]]]]]
+        # The ledger is self-consistent, but this pattern only gives 001 or
+        # 110 when the complete diagonal anchors are satisfied.
+        self.assertFalse(verify_weighted_cover(case, cert))
 
     def test_resource_limits_and_anchor_misses(self):
         w = example("triangle-w")

@@ -170,3 +170,13 @@ def test_replay_has_its_own_caps(noisy_certificate):
     case, cert = noisy_certificate
     assert not verify_orbit_cover(case, cert, time_limit=0)
     assert not verify_orbit_cover(case, cert, limits={"max_tables": 4000})
+
+
+def test_party_averaging_limits_the_matching_claim():
+    pytest.importorskip("scipy")
+    case = _case(tuple((node, 2, "") for node in "ABC"), tuple(product("01", repeat=3)))
+    target = [F(value, 16) for value in (2, 3, 1, 2, 2, 1, 3, 2)]
+    averaged = discover_orbit_cover(case, order=1, target=target)
+    full = discover_orbit_cover(case, order=1, target=target, party_symmetry=False)
+    assert averaged["dual"]["matching_distribution"] and verify_orbit_cover(case, averaged)
+    assert not full["dual"]["matching_distribution"] and verify_orbit_cover(case, full)

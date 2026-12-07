@@ -44,6 +44,8 @@ classical-supports evaluate examples/triangle-w.json web.json --noise 199/1000
 | Which literals can the antecedent drop, and which independent factors can a forbidden event gain? | `cover` | Named physical placements, an exhaustive case-split tree, an observable inequality and its exact target gap. |
 | What gap is attainable by signed, averaged placements in a specified finite family? | `orbit` | A nonnegative slack on every deterministic table orbit, and an exact optimality certificate when recovered. |
 
+The same machinery finds a quantum violation in the Bell graph with independent settings. An exact two-qubit Hardy distribution with $1/32$ depolarizing noise has all 16 outcomes present and violates the discovered orbit witness by $5/12288$. Run `python -S -m examples.bell_hardy` from the checkout to replay the stored proof and recompute the Born probabilities. [State, measurements and full probability table](docs/bell-hardy.md)
+
 The compressed decision test is necessary and sufficient if it finishes. Each inequality is valid for all classical laws of the supplied graph. Discovery is bounded. An `unknown` result records a resource stop or a search without a certified witness. A verified `no_violation` result from `orbit` is specific to its target, candidate family, order, symmetry and normalization. Optimizing a gap at one target and maximizing a noise threshold along a line are different objectives.
 
 ## Python API and integration

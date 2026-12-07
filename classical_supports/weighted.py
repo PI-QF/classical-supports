@@ -71,7 +71,12 @@ def _vector(value, size):
 def _rational(value):
     if type(value) is not str or not 1 <= len(value) <= 128:
         raise ValueError("expected a bounded canonical rational string")
-    parsed = Fraction(value)
+    if not all(c in "0123456789-/" for c in value):
+        raise ValueError("expected a bounded canonical rational string")
+    try:
+        parsed = Fraction(value)
+    except ZeroDivisionError as error:
+        raise ValueError("expected a nonzero denominator") from error
     if str(parsed) != value:
         raise ValueError("expected a bounded canonical rational string")
     return parsed
@@ -362,8 +367,11 @@ def _optimize(profiles, representatives, mult, baseline, baseline_floor, deadlin
             continue
         if actual > floor and len(str(actual)) <= 128:
             best, floor = charges, actual
-    mixture = _recover_mix(subset, representatives[retained], -result.ineqlin.marginals[:n],
-                           best, mult, floor, deadline)
+    try:
+        mixture = _recover_mix(subset, representatives[retained], -result.ineqlin.marginals[:n],
+                               best, mult, floor, deadline)
+    except (_Limit, OrbitLimit, MemoryError):
+        mixture = None  # The exact floor was already checked independently.
     if mixture and any(len(x) > 128 for _, x in mixture):
         mixture = None
     return best, floor, mixture
@@ -380,9 +388,9 @@ def discover_weighted_cover(
     anchors = _anchors(case, anchors)
     result = {"kind": _KIND, "version": 1, "case_fingerprint": case.fingerprint,
               "anchors": [list(event) for event in anchors], "scope": scope}
-    np = _numpy()
     try:
         model = _Tables(case, anchors, scope, deadline)
+        np = _numpy()
         profiles, representatives = model.profiles(deadline, np)
         budget = sum(model.multiplicity)
         baseline = tuple(Fraction(m, budget) for m in model.multiplicity)

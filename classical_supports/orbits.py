@@ -11,7 +11,7 @@ import json
 from math import isfinite, prod
 from time import monotonic
 
-from ._cover_ir import decode_event, encode_event, encode_site, factor_json, factor_tuple
+from ._cover_ir import decode_event, encode_event, encode_site, factor_json, factor_tuple, project_blocks
 from ._orbit_tables import OrbitLimit, TableOrbits, _move_mask, check_time
 from .probability import distribution, noisy_support, rational
 
@@ -101,10 +101,6 @@ class _Pricing:
                     signature, sign, sign * self.signature_cost(signature))
 
 
-def _factors(groups):
-    return tuple(sorted(tuple(sorted((site[0], value) for site, value in group)) for group in groups))
-
-
 def _all_rows(orbits, pricing, config, deadline):
     seen = set()
     rows = []
@@ -118,8 +114,8 @@ def _all_rows(orbits, pricing, config, deadline):
             raise OrbitLimit("shape histogram limit")
         counts = orbits.projected_counts(mask, shape)
         empty_counts = (0,) * len(orbits.values)
-        shape_index = {position: i for i, position in enumerate(shape)}
         if not orbits.boolean:
+            shape_index = {position: i for i, position in enumerate(shape)}
             permutations = [tuple(shape_index[action[i]] for i in shape) for action in stabilizer]
         for values in product(*(range(card) for card in radices)):
             check_time(deadline)
@@ -138,7 +134,7 @@ def _all_rows(orbits, pricing, config, deadline):
                 if attempted > config["max_candidates"]:
                     raise OrbitLimit("candidate cylinder limit")
                 blocks = tuple(tuple(site for site, _ in group) for group in groups)
-                row = pricing.row(event, _factors(groups), blocks, counts.get(key, empty_counts))
+                row = pricing.row(event, project_blocks(groups), blocks, counts.get(key, empty_counts))
                 equivalent = row.counts, row.sign, row.signature
                 if equivalent in seen:
                     continue
@@ -285,7 +281,7 @@ def _parse_active(cert, orbits, pricing, deadline):
                 raise ValueError("blocks must be injectable and use disjoint source draws")
             used_draws.update(draws)
             groups.append(group)
-        if (len(used_sites) != len(event) or _factors(groups) != factors
+        if (len(used_sites) != len(event) or project_blocks(groups) != factors
                 or any(type(index) is not int for factor in factors for pair in factor for index in pair)
                 or (event, factors) in seen):
             raise ValueError("invalid or repeated observable interpretation")

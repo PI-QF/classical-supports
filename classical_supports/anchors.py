@@ -35,15 +35,15 @@ def _inequality(required, cuts):
     return {"lhs": [["1", [factor(e) for e in required]]], "rhs": rhs}
 
 
-def _is_refutation(case, result):
+def _is_refutation(case, result, replay_limits):
     return (isinstance(result, dict) and result.get("status") == "incompatible"
             and result.get("mode") == "fraser" and "basis" not in result
-            and type(result.get("cuts")) is list and verify_decision(case, result))
+            and type(result.get("cuts")) is list and verify_decision(case, result, **replay_limits))
 
 
-def cover_from_refutation(case, decision):
+def cover_from_refutation(case, decision, **replay_limits):
     """Symmetrize the indexed forbidden occurrences of a full-diagonal refutation."""
-    if not _is_refutation(case, decision):
+    if not _is_refutation(case, decision, replay_limits):
         raise ValueError("expected a replayable Fraser-mode incompatibility proof for the case")
     required = decision.get("required", case.events)
     return {"version": 1, "kind": "anchor-cover", "status": "witness",
@@ -60,8 +60,14 @@ def discover_anchor_cover(case, *, max_anchors=None, max_queries=256, timeout=No
         raise ValueError("max_queries must be positive")
     if timeout is not None and (type(timeout) not in (int, float) or not isfinite(timeout) or timeout < 0):
         raise ValueError("timeout must be finite and nonnegative")
+    if decision_limits.get("strategy", "lazy") not in ("lazy", "eager"):
+        raise ValueError("anchor extraction requires an indexed lazy or eager decision")
+    replay_limits = {key: decision_limits[key] for key in
+                     ("max_worlds", "max_entries", "max_proof_literals") if key in decision_limits}
     end = None if timeout is None else monotonic() + timeout
     query_count = 0
+    inconclusive = 0
+    last_reason = None
     unknown = {"kind": "anchor-cover", "version": 1, "status": "unknown",
                "case_fingerprint": case.fingerprint}
     for k in range(1, min(len(case.events), max_anchors or len(case.events)) + 1):
@@ -75,22 +81,25 @@ def discover_anchor_cover(case, *, max_anchors=None, max_queries=256, timeout=No
             result = decide(case, mode="fraser", required=required, timeout=remaining,
                             minimize_cuts=minimize_cuts, **decision_limits)
             if result["status"] == "incompatible":
-                return cover_from_refutation(case, result)
+                return dict(cover_from_refutation(case, result, **replay_limits),
+                            queries=query_count, inconclusive_queries=inconclusive)
             if result["status"] == "unknown":
-                return dict(unknown, reason=result["reason"], queries=query_count)
+                inconclusive += 1
+                last_reason = result["reason"]
             if result["status"] == "compatible":  # a full support model
                 return dict(unknown, reason="support has a verified classical model",
                             queries=query_count)
-    return dict(unknown, reason="no obstruction among the tested anchors", queries=query_count)
+    return dict(unknown, reason=last_reason or "no obstruction among the tested anchors",
+                queries=query_count, inconclusive_queries=inconclusive)
 
 
-def verify_anchor_cover(case, cert):
+def verify_anchor_cover(case, cert, **replay_limits):
     if type(cert) is not dict or cert.get("kind") != "anchor-cover" or cert.get("status") != "witness":
         return False
     if type(cert.get("version")) is not int or cert["version"] != 1 or cert.get("case_fingerprint") != case.fingerprint:
         return False
     decision = cert.get("refutation")
-    if not _is_refutation(case, decision):
+    if not _is_refutation(case, decision, replay_limits):
         return False
     # Canonical JSON equality distinguishes Boolean and integral indices.
     expected = _inequality(decision.get("required", case.events), decision["cuts"])

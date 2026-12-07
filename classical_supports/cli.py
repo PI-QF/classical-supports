@@ -86,7 +86,7 @@ def parser():
         cmd.add_argument("-o", "--output", help="output JSON file (default stdout)")
         subs[name] = cmd
     for name in ("decide", "anchors"):
-        for flag in ("max-worlds", "max-entries", "max-iterations", "max-cuts"):
+        for flag in ("max-worlds", "max-entries", "max-iterations", "max-cuts", "max-proof-literals"):
             subs[name].add_argument("--" + flag, type=int)
         subs[name].add_argument("--timeout", type=float, metavar="SECONDS")
     subs["decide"].add_argument("--mode", choices=["district", "fraser"], default="district")
@@ -109,6 +109,8 @@ def parser():
     for flag in ("max-tables", "max-sites", "max-candidates", "max-matrix-entries", "max-symmetries"):
         subs["orbit"].add_argument("--" + flag, type=int)
     subs["orbit"].add_argument("--time-limit", type=float)
+    for name in ("orbit", "evaluate"):
+        subs[name].add_argument("--max-outcomes", type=int, help="maximum length of a dense target")
     for name in ("verify", "explain", "evaluate"):
         subs[name].add_argument("certificate")
     for name in ("cover", "orbit", "evaluate"):
@@ -150,10 +152,10 @@ def main(argv=None):
     try:
         case = Case.from_json(_read(args.case))
         if args.command == "decide":
-            opts = _options(args, "mode strategy scan_backend batch_size minimize_cuts max_worlds max_entries max_iterations max_cuts timeout")
+            opts = _options(args, "mode strategy scan_backend batch_size minimize_cuts max_worlds max_entries max_iterations max_cuts max_proof_literals timeout")
             result = decide(case, **opts)
         elif args.command == "anchors":
-            opts = _options(args, "max_anchors max_queries max_worlds max_entries max_iterations max_cuts timeout")
+            opts = _options(args, "max_anchors max_queries max_worlds max_entries max_iterations max_cuts max_proof_literals timeout")
             result = discover_anchor_cover(case, **opts)
         elif args.command == "weighted":
             from .weighted import discover_weighted_cover

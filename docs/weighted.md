@@ -6,6 +6,14 @@ A Fraser obstruction identifies complete supported outcomes that cannot occur on
 
 Install the optional numerical optimizer with `python -m pip install -e '.[witness]'`. From the repository root:
 
+~~~sh
+classical-supports weighted examples/triangle-w.json -o triangle-w-weighted-proof.json
+classical-supports verify examples/triangle-w.json triangle-w-weighted-proof.json
+classical-supports evaluate examples/triangle-w.json triangle-w-weighted-proof.json --noise 1/20
+~~~
+
+The CLI uses the entire support as anchors. The equivalent Python workflow also exposes a subset option.
+
 ~~~python
 import json
 from pathlib import Path
@@ -46,7 +54,7 @@ $$
 $$
 The certificate divides both sides by $k!\rho$. This normalization uses fractions of placements in the budget and sums group charges by observed outcome only after the proof.
 
-On W, three sources with three labels give nine local response entries per party. Three diagonal responses per party are fixed, leaving eighteen binary entries and $2^{18}$ anchored tables. The computed optimum yields
+On W, three sources with three labels give nine local response entries per party. Three diagonal responses per party are fixed, leaving eighteen binary entries and $2^{18}$ anchored tables. One optimal charge assignment yields
 $$
  p_{100}p_{010}p_{001}\le\tfrac34p_{000}+p_{011}+p_{101}+p_{110}+p_{111}.
 $$
@@ -58,6 +66,6 @@ A weighted certificate records the positive charges, the guaranteed charge $\rho
 
 An optimum additionally has a rational probability mixture of anchored tables for which every row mean is at most $\rho$. Any admissible charge vector has mean charge at most $\rho$ on this mixture, so its minimum over tables is also at most $\rho$. Replay recomputes each mixture table and checks this separate bound. A table is encoded by its mixed-radix index in the free response slots after fixing the diagonals.
 
-SciPy proposes charges and table weights. The result can carry `optimal: false` if only a valid positive floor is available. Without SciPy, discovery uses equal charge per indexed forbidden occurrence and checks its floor exactly. NumPy speeds up counting and exact integer verification when available. The scalar path uses the same graph response evaluator and mixed-radix order. Replay does not require SciPy.
+SciPy proposes charges and table weights by solving on a subset of table-count profiles, then adding profiles that cost less than the proposed floor. The final rational charges are checked against every table, retaining a valid positive floor even if the proposed optimum cannot be recovered. The result carries `optimal: false` in that case. Without SciPy, discovery uses equal charge per indexed forbidden occurrence and checks its floor exactly. NumPy speeds up counting and exact integer verification when available. The scalar path uses the same graph response evaluator and mixed-radix order. Replay does not require SciPy.
 
 The Python API has limits for `max_tables`, `max_worlds`, `max_entries`, `max_rows`, and `max_matrix_entries`. The last limit caps the number of table–row cells before profiles with identical counts are merged. The default table limit of 262,144 includes the W example. The implementation also caps observed outcomes and response evaluations. An optional `time_limit` in seconds limits search and replay at their checkpoints. If optimization hits a limit after proving a positive equal-cost floor, discovery can return that checked witness.

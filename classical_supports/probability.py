@@ -3,12 +3,21 @@
 from fractions import Fraction
 from itertools import product
 from math import prod
+import re
+import sys
 
 
 def rational(value):
     """Parse a rational without silently rounding a binary float."""
     if type(value) not in (int, str, Fraction):
         raise ValueError("probabilities must be integers, rational strings, or Fraction objects")
+    if type(value) is str and ("e" in value.lower()):
+        # Fraction expands scientific notation to an integer power of ten.
+        # Apply the interpreter's decimal conversion limit before expansion.
+        exponent = re.search(r"[eE]([+-]?[0-9_]+)\s*$", value)
+        limit = sys.get_int_max_str_digits()
+        if exponent and limit and abs(int(exponent.group(1))) > limit:
+            raise ValueError("decimal exponent exceeds Python's integer conversion limit")
     try:
         return Fraction(value)
     except (ValueError, ZeroDivisionError) as error:
