@@ -1,6 +1,6 @@
 # Matched support-decision benchmarks
 
-The benchmark compares complete observational support decisions on the same typed graphs and supports. It runs both package modes with eager and lazy cuts, the public QuantPossblCausInf implementation, the eager mDAG-analysis encoding, and the original Fraser C DIMACS generator on its audited fragment. Each conclusive row includes a checked model or refutation.
+The benchmark compares complete observational support decisions on the same typed graphs and supports. It runs both package modes with eager and lazy cuts, the public QuantPossblCausInf implementation, the eager mDAG-analysis encoding, and the original Fraser C DIMACS generator on its audited fragment. An optional run compares district blockers with lazy and eager cuts on the same district grid. Each conclusive row includes a checked model or refutation.
 
 ## Reproduce
 
@@ -97,6 +97,30 @@ The C square worker reached the 10-second native solve cutoff during its warm-up
 The three-pair product was a targeted check of district compression. The local Fraser grid has 512 worlds and 48 response entries. Its district grid has eight worlds and 12 response entries. Both lazy modes accepted their first SAT table, so the difference directly affects the model scan and separate replay. W and square parity have one district, and both local modes use the same grid there. Millisecond differences on those single-district cases should be read alongside the varying warm-up timings and shared-host load.
 
 The pinned QuantPossblCausInf worker had a first measured warm-up of 644 ms on W with its Numba cache available, then a median of 2.22 ms. Both initialization time and worker RSS matter for a one-off invocation. The local scan selected its Python implementation in these runs. The timing comparisons apply to the tested cases and resource bounds.
+
+## District-blocker comparison
+
+This separate run uses the same six input fingerprints and exact-support question as the main table. It compares three encodings on the compressed district grid with decision sources at commit `59aab4f3e4bb5f07fcf13bc46accb95450bcc31f`. Each of the 18 cells completed with checked evidence. Each time is the median of five trials after one warm-up. The run used CPython 3.12.14 and Glucose4 via PySAT 1.9.dev26 on the same Linux host. NumPy 2.5.5 and Numba 0.68.1 were installed, and the lazy and eager cases selected the Python scanner.
+
+```sh
+python benchmarks/bench.py \
+  --backend district-lazy --backend district-eager --backend district-blockers \
+  --warmups 1 --repeats 5 --timeout 10 --worker-timeout 120 \
+  > /tmp/classical-supports-district-blockers.json
+```
+
+| Case | Lazy total (ms) | Eager total (ms) | Blockers total (ms) | Blockers replay (ms) | Blockers peak RSS (MiB) | Fiber clauses |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| W | 4.77 | 8.53 | 8.76 | 2.41 | 24.7 | 140 |
+| W plus `000` | 1.23 | 1.39 | 1.82 | 0.36 | 24.7 | 260 |
+| Square parity | 14.81 | 1673.48 | 1923.13 | 843.49 | 37.6 | 32,776 |
+| Three pairs | 0.65 | 3.22 | 3.24 | 0.35 | 24.2 | 68 |
+| UC trits | 11.55 | 8.34 | 7.56 | 2.01 | 24.1 | 150 |
+| Mixed arrow | 2.03 | 0.86 | 0.87 | 0.17 | 24.5 | 36 |
+
+Blockers require each forbidden full event to be blocked by at least one district with an empty local fiber at the event's specified parent values. Fiber clause counts include the selector requirements and guarded local constraints, excluding the shared anchor and response-domain clauses. An accepted blocker model verifies the anchors and the emptiness condition on the decoded response table. A blocker refutation is replayed against the regenerated fiber CNF. These checks settle the same complete observational decision as the world-cut encodings. [District-fiber formulation](decision.md)
+
+For three pairs, the blocker representation uses 68 fiber clauses where the district eager strategy uses 448 world cuts. Both district strategies use the eight-world compressed grid. In the square, the single district gives no reduction in the local world product. The blocker proof has 25,287 additions and separate replay takes 843.49 ms. District lazy uses 128 cuts and a 98-addition proof there. Blockers can reduce the formula across districts. On this panel, the smaller formula alone did not make blockers the fastest strategy.
 
 ## Witness extraction measurements
 

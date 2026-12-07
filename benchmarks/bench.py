@@ -31,7 +31,7 @@ PINS = {
     "qpc": "f5c0103aaa1abe99e190d2518c0b5ad1f810535b",
 }
 LOCAL = ("fraser-lazy", "fraser-eager", "district-lazy", "district-eager")
-BACKENDS = (*LOCAL, *PINS)
+BACKENDS = (*LOCAL, "district-blockers", *PINS)
 C_FLAGS = ("-O2", "-std=gnu17", "-include", "sys/types.h")
 CASE_NAMES = ("w", "w-vacuum", "square-parity", "three-pairs", "uc-trits", "mixed-arrow")
 
@@ -410,6 +410,8 @@ def package_versions():
 def run(args):
     cases = args.case or CASE_NAMES
     backends = args.backend or LOCAL
+    checkout = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT,
+                              capture_output=True, text=True)
     env = dict(environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1",
                NUMBA_NUM_THREADS="1", PYTHONHASHSEED="0")
     with TemporaryDirectory(prefix="classical-supports-bench-") as directory:
@@ -443,6 +445,7 @@ def run(args):
                 rows[f"{name}/{case}"] = json.loads(output.stdout.splitlines()[-1])
     return {
         "metadata": {"python": platform.python_version(), "platform": platform.platform(),
+                     "local_checkout_commit": checkout.stdout.strip() if checkout.returncode == 0 else None,
                      "package_versions": package_versions(), "pins": {name: PINS[name]
                      for name in backends if name in PINS},
                      "c_compiler": compiler, "c_flags": C_FLAGS if compiler else (),
