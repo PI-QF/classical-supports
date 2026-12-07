@@ -54,3 +54,7 @@ def test_multiword_support_ids_and_256_level_digits():
     assert st.from_list_to_matrix(np.array([1, 255], dtype=np.uint8)).tolist() == [[1], [255]]
     data = np.array([0, 2**82 + 3], dtype=object)
     assert st.from_list_to_integer(st.from_integer_to_list(data)).tolist() == data.tolist()
+
+    # A tiny support ID may itself be written in a radix larger than uint64.
+    wide = SupportTester(((65,),) * 65, (2,) * 65, 2)
+    assert wide.from_integer_to_list(np.uint64(42)).tolist() == [0, 42]

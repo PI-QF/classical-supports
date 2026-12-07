@@ -54,7 +54,7 @@ def _dtype(bound):
 
 def _digits(numbers, bases, dtype):
     values = np.asarray(numbers)
-    if values.dtype.kind in "iu":
+    if values.dtype.kind in "iu" and all(int(base) < 2**64 for base in bases):
         # A small-typed label can still have a radix larger than its dtype.
         values = values.astype(np.uint64, copy=False)
     else:
