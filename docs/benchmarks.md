@@ -55,6 +55,8 @@ The C child reports its Linux memory-map peak RSS (`VmHWM`) separately from the 
 
 ## Results
 
+The saved reports contain each warm-up and timed trial, along with input fingerprints, dependency versions, resource limits and unresolved outcomes. [Reference comparison data](../benchmarks/results/reference-panel.json) · [District-strategy data](../benchmarks/results/district-strategies.json)
+
 Measured with CPython 3.12.14, GCC 14.2.0, PySAT 1.9.dev26, NumPy 2.3.5 and Numba 0.65.1 on x86-64 Linux 6.18.64, in a shared container on a Xeon Platinum 8573C. All 39 conclusive cells agreed with the expected decisions above. Each numeric cell gives median verified total in milliseconds / peak Python worker RSS in MiB. The C generator's separate memory use appears below.
 
 | Case | Fraser C | mDAG | QuantPossbl | Local Fraser lazy | Local Fraser eager | Local district lazy | Local district eager |
