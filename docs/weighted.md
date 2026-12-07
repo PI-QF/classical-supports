@@ -73,3 +73,8 @@ SciPy proposes charges and table weights by solving on a subset of table-count p
 - `backend="auto"` uses enumeration within its limits and otherwise tries the SAT backend.
 
 Both paths enforce `max_worlds`, `max_entries`, and `max_rows`. The optional `time_limit` gives a wall-time budget in seconds, checked during search and replay. A previously verified witness remains available if coefficient optimization reaches a limit.
+
+
+For larger anchored table spaces the SAT backend can accelerate coefficient discovery with a deterministic local search. It solves the current finite LP, samples response tables, and tries changing individual response entries to reduce the proposed score. It recomputes exact occurrence counts for each newly selected table before adding it to the LP. The search accepts mixed outcome cardinalities and directed edges. It skips the packed search when the free responses exceed 62 bits or the temporary arrays exceed their bounds. The same exact SAT challenge certifies the final guarantee and the rational table mixture certifies optimality.
+
+For binary square 361, conditioning on `0001`, `0010` and `1100` leaves 24 free response bits and 16,777,216 tables. A fresh SAT run recovered the fixed-anchor optimum `25/1356` in 4.7 seconds and a separate receipt replay took 3.3 seconds on the development machine. A binary W smoke test recovered `2/57` in 0.7 seconds. The regression checks the rational optimum and receipt replay independently of timing. [Square check](../tests/test_weighted_search.py)

@@ -342,12 +342,15 @@ def _recover_mix(profiles, representatives, weights, charges, mult, rho, deadlin
     return sorted((int(representatives[i]), str(x)) for i, x in zip(active, candidate, strict=True) if x)
 
 
-def _search_lp(profiles, mult, deadline, np, linprog):
+def _search_lp(profiles, mult, deadline, np, linprog, *, complete=False):
     rows = len(mult)
     objective = np.zeros(rows + 1)
     objective[-1] = -1
-    retained = set(map(int, profiles.argmin(axis=0)))
-    retained.add(int(profiles.sum(axis=1).argmin()))
+    if complete:
+        retained = set(range(len(profiles)))
+    else:
+        retained = set(map(int, profiles.argmin(axis=0)))
+        retained.add(int(profiles.sum(axis=1).argmin()))
     denominators = np.asarray(mult)
     # The all-table check after discovery is integer exact. This loop only
     # avoids presenting HiGHS with constraints that its current charges satisfy.
@@ -376,14 +379,14 @@ def _search_lp(profiles, mult, deadline, np, linprog):
         retained.update(map(int, candidates))
     return sites, result
 
-def _optimize(profiles, representatives, mult, baseline, baseline_floor, deadline, np):
+def _optimize(profiles, representatives, mult, baseline, baseline_floor, deadline, np, *, trial=None):
     if np is None:
         return baseline, baseline_floor, None
     try:
         from scipy.optimize import linprog
     except ImportError:
         return baseline, baseline_floor, None
-    retained, result = _search_lp(profiles, mult, deadline, np, linprog)
+    retained, result = trial if trial is not None else _search_lp(profiles, mult, deadline, np, linprog)
     if result is None:
         return baseline, baseline_floor, None
     subset = profiles[retained]
@@ -460,23 +463,53 @@ def _sat_cover(model, scope, limits, deadline):
     np = _numpy()
     if np is None:
         return None, (charges, rho, mixture, proof)
+    profile_limit = scope["max_matrix_entries"] // len(model.rows)
+    if not profile_limit:
+        return None, (charges, rho, mixture, proof)
     profiles = {0: model.counts(0)}
     distinct = set(profiles.values())
     try:
+        from scipy.optimize import linprog
+    except ImportError:
+        return None, (charges, rho, mixture, proof)
+    try:
+        search = None
+        if model.table_count > 65_536:
+            from ._weighted_search import ResponseSearch
+            search = ResponseSearch.build(model, scope["max_matrix_entries"], deadline, np)
         for _ in range(limits["max_iterations"]):
             _tick(deadline)
-            if len(profiles) * len(model.rows) > scope["max_matrix_entries"]:
-                break
             identifiers = tuple(profiles)
             matrix = np.asarray(tuple(profiles.values()), dtype=np.uint16)
+            trial = None
+            if search is not None:
+                trial = _search_lp(matrix, model.multiplicity, deadline, np, linprog,
+                                   complete=matrix.size <= 100_000)
+                _, result = trial
+                if result is None:
+                    break
+                added = False
+                for ident in search.underpriced(result.x[:-1], result.x[-1], deadline):
+                    _tick(deadline)
+                    if len(profiles) >= profile_limit:
+                        break
+                    row = model.counts(ident)
+                    if row not in distinct:
+                        profiles[ident] = row
+                        distinct.add(row)
+                        added = True
+                if added:
+                    continue
             candidate, floor, prices = _optimize(matrix, np.asarray(identifiers, dtype=object),
-                                                  model.multiplicity, charges, rho, deadline, np)
+                                                  model.multiplicity, charges, rho, deadline, np, trial=trial)
             if (candidate, floor) == (charges, rho):
                 mixture = prices
                 break
             counter, checked = separate(model, candidate, floor, deadline, limits)
             if counter is None:
                 charges, rho, mixture, proof = candidate, floor, prices, checked
+                break
+            if len(profiles) >= profile_limit:
                 break
             primary = model.counts(counter)
             if primary in distinct:
@@ -485,6 +518,8 @@ def _sat_cover(model, scope, limits, deadline):
             distinct.add(primary)
             columns, weights, unit = _integer_score(candidate, model.multiplicity)
             for neighbor in model.neighbors(counter):
+                if len(profiles) >= profile_limit:
+                    break
                 _tick(deadline)
                 row = model.counts(neighbor)
                 if row not in distinct and sum(row[i] * w for i, w in zip(columns, weights, strict=True)) < floor * unit:
