@@ -1,0 +1,4132 @@
+{
+  "metadata": {
+    "python": "3.12.14",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "package_versions": {
+      "python-sat": "1.9.dev26",
+      "numpy": "2.3.5",
+      "numba": "0.65.1",
+      "scipy": "1.18.1",
+      "networkx": "3.5",
+      "methodtools": "0.4.7",
+      "progressbar2": "4.5.0"
+    },
+    "pins": {
+      "c": "ae1fb0300d7ecd8c8f47f6295cbe00e136bb653a",
+      "mdag": "361c9f900542a40f33d78ec4175ab203c6059b5b",
+      "qpc": "f5c0103aaa1abe99e190d2518c0b5ad1f810535b"
+    },
+    "c_compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+    "c_flags": [
+      "-O2",
+      "-std=gnu17",
+      "-include",
+      "sys/types.h"
+    ],
+    "repeats": 5,
+    "warmups": 1,
+    "solver": "g4",
+    "threads": 1,
+    "timeout_s": 10.0,
+    "worker_timeout_s": 120.0
+  },
+  "rows": {
+    "c/w": {
+      "status": "infeasible",
+      "samples": [
+        {
+          "status": "infeasible",
+          "compile_ms": 10.709437000059552,
+          "solve_ms": 17.03128300005119,
+          "replay_ms": 7.661253000151191,
+          "total_ms": 35.40197300026193,
+          "proof_rows": 15,
+          "variables": 108,
+          "clauses": 354,
+          "cnf_bytes": 4544,
+          "generator_ms": 9.953574000064691,
+          "generator_peak_kib": 740
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 29.451915000208828,
+          "solve_ms": 4.954846000146063,
+          "replay_ms": 11.505854000006366,
+          "total_ms": 45.91261500036126,
+          "proof_rows": 15,
+          "variables": 108,
+          "clauses": 354,
+          "cnf_bytes": 4544,
+          "generator_ms": 26.505107000048156,
+          "generator_peak_kib": 740
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 20.54915400003665,
+          "solve_ms": 6.913541999892914,
+          "replay_ms": 14.829842999915854,
+          "total_ms": 42.29253899984542,
+          "proof_rows": 15,
+          "variables": 108,
+          "clauses": 354,
+          "cnf_bytes": 4544,
+          "generator_ms": 16.64363500003674,
+          "generator_peak_kib": 740
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 20.494229000178166,
+          "solve_ms": 8.090839000033156,
+          "replay_ms": 17.571412000052078,
+          "total_ms": 46.1564800002634,
+          "proof_rows": 15,
+          "variables": 108,
+          "clauses": 354,
+          "cnf_bytes": 4544,
+          "generator_ms": 19.7837549999349,
+          "generator_peak_kib": 740
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 24.75853800024197,
+          "solve_ms": 6.286219999765308,
+          "replay_ms": 8.425005999924906,
+          "total_ms": 39.469763999932184,
+          "proof_rows": 15,
+          "variables": 108,
+          "clauses": 354,
+          "cnf_bytes": 4544,
+          "generator_ms": 21.435074000237364,
+          "generator_peak_kib": 740
+        }
+      ],
+      "median": {
+        "compile_ms": 20.54915400003665,
+        "solve_ms": 6.913541999892914,
+        "replay_ms": 11.505854000006366,
+        "total_ms": 42.29253899984542
+      },
+      "warmup": [
+        {
+          "status": "infeasible",
+          "compile_ms": 40.08898899974156,
+          "solve_ms": 29.045349000170972,
+          "replay_ms": 13.663239999914367,
+          "total_ms": 82.7975779998269,
+          "proof_rows": 15,
+          "variables": 108,
+          "clauses": 354,
+          "cnf_bytes": 4544,
+          "generator_ms": 34.706720000031055,
+          "generator_peak_kib": 740
+        }
+      ],
+      "peak_kib": 23956,
+      "case_fingerprint": "98a937e24ce11dae196e2c2ed4c3c647c7fa02b4f4c3063a931551a6832e4fbf"
+    },
+    "c/w-vacuum": {
+      "status": "feasible",
+      "samples": [
+        {
+          "status": "feasible",
+          "compile_ms": 15.065997999954561,
+          "solve_ms": 12.386736999815184,
+          "replay_ms": 7.358762999956525,
+          "total_ms": 34.81149799972627,
+          "proof_rows": 0,
+          "variables": 304,
+          "clauses": 1092,
+          "cnf_bytes": 14428,
+          "generator_ms": 5.496930999925098,
+          "generator_peak_kib": 736
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 12.468562000321981,
+          "solve_ms": 8.355522999863751,
+          "replay_ms": 7.623308999882283,
+          "total_ms": 28.447394000068016,
+          "proof_rows": 0,
+          "variables": 304,
+          "clauses": 1092,
+          "cnf_bytes": 14428,
+          "generator_ms": 5.418594000275334,
+          "generator_peak_kib": 740
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 7.351469000241195,
+          "solve_ms": 6.098792000102549,
+          "replay_ms": 7.584678999592143,
+          "total_ms": 21.034939999935887,
+          "proof_rows": 0,
+          "variables": 304,
+          "clauses": 1092,
+          "cnf_bytes": 14428,
+          "generator_ms": 3.8134530000206723,
+          "generator_peak_kib": 740
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 9.963060000245605,
+          "solve_ms": 7.5873810001212405,
+          "replay_ms": 0.9567309998601559,
+          "total_ms": 18.507172000227,
+          "proof_rows": 0,
+          "variables": 304,
+          "clauses": 1092,
+          "cnf_bytes": 14428,
+          "generator_ms": 4.415948999849206,
+          "generator_peak_kib": 740
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 30.73627599997053,
+          "solve_ms": 5.6754519996502495,
+          "replay_ms": 6.684798000151204,
+          "total_ms": 43.096525999771984,
+          "proof_rows": 0,
+          "variables": 304,
+          "clauses": 1092,
+          "cnf_bytes": 14428,
+          "generator_ms": 23.165753000284894,
+          "generator_peak_kib": 740
+        }
+      ],
+      "median": {
+        "compile_ms": 12.468562000321981,
+        "solve_ms": 7.5873810001212405,
+        "replay_ms": 7.358762999956525,
+        "total_ms": 28.447394000068016
+      },
+      "warmup": [
+        {
+          "status": "feasible",
+          "compile_ms": 10.81421099979707,
+          "solve_ms": 70.76390600013838,
+          "replay_ms": 0.9480929998062493,
+          "total_ms": 82.5262099997417,
+          "proof_rows": 0,
+          "variables": 304,
+          "clauses": 1092,
+          "cnf_bytes": 14428,
+          "generator_ms": 5.030641999837826,
+          "generator_peak_kib": 740
+        }
+      ],
+      "peak_kib": 24200,
+      "case_fingerprint": "88cd22222e58cf0db22f5254b3e38338896a50403b6982cd273b21de823561b1"
+    },
+    "c/square-parity": {
+      "status": "unresolved",
+      "reason": "Glucose4 reached its proof-logging solve budget",
+      "elapsed_ms": 11759.594942999684,
+      "peak_kib": 85992,
+      "case_fingerprint": "c375565dba7df48762c4e2894e18ef2063372e128d159d2bf61e16336298b5a7",
+      "variables": 33024,
+      "clauses": 167944,
+      "cnf_bytes": 2839556,
+      "generator_ms": 279.38717100005306,
+      "generator_peak_kib": 928
+    },
+    "c/three-pairs": {
+      "status": "feasible",
+      "samples": [
+        {
+          "status": "feasible",
+          "compile_ms": 14.221904999885737,
+          "solve_ms": 16.077365999990434,
+          "replay_ms": 22.74214099998062,
+          "total_ms": 53.04141199985679,
+          "proof_rows": 0,
+          "variables": 4144,
+          "clauses": 29192,
+          "cnf_bytes": 421917,
+          "generator_ms": 7.704681000177516,
+          "generator_peak_kib": 784
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 14.452638999955525,
+          "solve_ms": 16.69153600005302,
+          "replay_ms": 23.008354000012332,
+          "total_ms": 54.15252900002088,
+          "proof_rows": 0,
+          "variables": 4144,
+          "clauses": 29192,
+          "cnf_bytes": 421917,
+          "generator_ms": 9.31083099976604,
+          "generator_peak_kib": 788
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 30.801199000052293,
+          "solve_ms": 17.84672799976761,
+          "replay_ms": 38.167732000147225,
+          "total_ms": 86.81565899996713,
+          "proof_rows": 0,
+          "variables": 4144,
+          "clauses": 29192,
+          "cnf_bytes": 421917,
+          "generator_ms": 21.727719999944384,
+          "generator_peak_kib": 784
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 34.11884899969664,
+          "solve_ms": 18.682041999909416,
+          "replay_ms": 30.46930600021369,
+          "total_ms": 83.27019699981975,
+          "proof_rows": 0,
+          "variables": 4144,
+          "clauses": 29192,
+          "cnf_bytes": 421917,
+          "generator_ms": 24.056461999862222,
+          "generator_peak_kib": 788
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 33.388244999969174,
+          "solve_ms": 16.68911400020079,
+          "replay_ms": 32.61528799976077,
+          "total_ms": 82.69264699993073,
+          "proof_rows": 0,
+          "variables": 4144,
+          "clauses": 29192,
+          "cnf_bytes": 421917,
+          "generator_ms": 28.58763899985206,
+          "generator_peak_kib": 784
+        }
+      ],
+      "median": {
+        "compile_ms": 30.801199000052293,
+        "solve_ms": 16.69153600005302,
+        "replay_ms": 30.46930600021369,
+        "total_ms": 82.69264699993073
+      },
+      "warmup": [
+        {
+          "status": "feasible",
+          "compile_ms": 33.057281999845145,
+          "solve_ms": 21.13923800015982,
+          "replay_ms": 26.93553899962353,
+          "total_ms": 81.1320589996285,
+          "proof_rows": 0,
+          "variables": 4144,
+          "clauses": 29192,
+          "cnf_bytes": 421917,
+          "generator_ms": 22.030923000329494,
+          "generator_peak_kib": 788
+        }
+      ],
+      "peak_kib": 29788,
+      "case_fingerprint": "97038415ca997b939b6ef80f8946e3ff15ceb2955a9eff17ee86e7991cbd3488"
+    },
+    "c/uc-trits": {
+      "status": "unsupported",
+      "reason": "archival C comparison only covers binary graphs without observed arrows",
+      "elapsed_ms": 4.260643000179698,
+      "peak_kib": 19932,
+      "case_fingerprint": "36e819a644263148a1033bffe60033d8fb27421eae6e28a880fd54a616f8e30d"
+    },
+    "c/mixed-arrow": {
+      "status": "unsupported",
+      "reason": "archival C comparison only covers binary graphs without observed arrows",
+      "elapsed_ms": 9.776300000339688,
+      "peak_kib": 19936,
+      "case_fingerprint": "cd31345f6c47a305749c02bd9d98b52f427a0b39c8554cf028f3261d1ecdf893"
+    },
+    "mdag/w": {
+      "status": "infeasible",
+      "samples": [
+        {
+          "status": "infeasible",
+          "compile_ms": 2.441857000121672,
+          "solve_ms": 0.8765910001784505,
+          "replay_ms": 0.463167999896541,
+          "total_ms": 3.7816160001966637,
+          "variables": 27,
+          "clauses": 144,
+          "proof_rows": 3
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 1.1894350000147824,
+          "solve_ms": 1.027032999900257,
+          "replay_ms": 0.434519000009459,
+          "total_ms": 2.6509869999244984,
+          "variables": 27,
+          "clauses": 144,
+          "proof_rows": 3
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 1.1864599996442848,
+          "solve_ms": 0.693958000283601,
+          "replay_ms": 0.9933020000971737,
+          "total_ms": 2.8737200000250596,
+          "variables": 27,
+          "clauses": 144,
+          "proof_rows": 3
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 1.5621590000591823,
+          "solve_ms": 1.9181629995728144,
+          "replay_ms": 2.554569000039919,
+          "total_ms": 6.034890999671916,
+          "variables": 27,
+          "clauses": 144,
+          "proof_rows": 3
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 2.2458030002781015,
+          "solve_ms": 1.7661289998613938,
+          "replay_ms": 0.4380619998300972,
+          "total_ms": 4.4499939999695926,
+          "variables": 27,
+          "clauses": 144,
+          "proof_rows": 3
+        }
+      ],
+      "median": {
+        "compile_ms": 1.5621590000591823,
+        "solve_ms": 1.027032999900257,
+        "replay_ms": 0.463167999896541,
+        "total_ms": 3.7816160001966637
+      },
+      "warmup": [
+        {
+          "status": "infeasible",
+          "compile_ms": 4.937022999911278,
+          "solve_ms": 5.732910999995511,
+          "replay_ms": 0.9504469999228604,
+          "total_ms": 11.62038099982965,
+          "variables": 27,
+          "clauses": 144,
+          "proof_rows": 3
+        }
+      ],
+      "peak_kib": 78832,
+      "case_fingerprint": "98a937e24ce11dae196e2c2ed4c3c647c7fa02b4f4c3063a931551a6832e4fbf"
+    },
+    "mdag/w-vacuum": {
+      "status": "feasible",
+      "samples": [
+        {
+          "status": "feasible",
+          "compile_ms": 10.112065999692277,
+          "solve_ms": 4.291053000088141,
+          "replay_ms": 0.5287510002744966,
+          "total_ms": 14.931870000054914,
+          "variables": 48,
+          "clauses": 268,
+          "proof_rows": 0
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 5.3468520000024,
+          "solve_ms": 3.385392000382126,
+          "replay_ms": 2.3114769996936957,
+          "total_ms": 11.043721000078222,
+          "variables": 48,
+          "clauses": 268,
+          "proof_rows": 0
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 6.36305199986964,
+          "solve_ms": 3.95578799998475,
+          "replay_ms": 0.46571700022468576,
+          "total_ms": 10.784557000079076,
+          "variables": 48,
+          "clauses": 268,
+          "proof_rows": 0
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 6.233234999854176,
+          "solve_ms": 5.082135000066046,
+          "replay_ms": 0.46136299988575047,
+          "total_ms": 11.776732999805972,
+          "variables": 48,
+          "clauses": 268,
+          "proof_rows": 0
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 6.6033770003741665,
+          "solve_ms": 3.244650999931764,
+          "replay_ms": 1.0097649997078406,
+          "total_ms": 10.857793000013771,
+          "variables": 48,
+          "clauses": 268,
+          "proof_rows": 0
+        }
+      ],
+      "median": {
+        "compile_ms": 6.36305199986964,
+        "solve_ms": 3.95578799998475,
+        "replay_ms": 0.5287510002744966,
+        "total_ms": 11.043721000078222
+      },
+      "warmup": [
+        {
+          "status": "feasible",
+          "compile_ms": 15.271130000201083,
+          "solve_ms": 8.097762000033981,
+          "replay_ms": 4.212296999867249,
+          "total_ms": 27.581189000102313,
+          "variables": 48,
+          "clauses": 268,
+          "proof_rows": 0
+        }
+      ],
+      "peak_kib": 77620,
+      "case_fingerprint": "88cd22222e58cf0db22f5254b3e38338896a50403b6982cd273b21de823561b1"
+    },
+    "mdag/square-parity": {
+      "status": "infeasible",
+      "samples": [
+        {
+          "status": "infeasible",
+          "compile_ms": 302.7148330002092,
+          "solve_ms": 25.279161000071326,
+          "replay_ms": 105.67358799971771,
+          "total_ms": 433.6675819999982,
+          "variables": 256,
+          "clauses": 32800,
+          "proof_rows": 3
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 282.3279700000967,
+          "solve_ms": 24.732874000164884,
+          "replay_ms": 174.8467439997512,
+          "total_ms": 481.90758800001277,
+          "variables": 256,
+          "clauses": 32800,
+          "proof_rows": 3
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 307.2837949998757,
+          "solve_ms": 22.522751999986212,
+          "replay_ms": 154.04111500038198,
+          "total_ms": 483.8476620002439,
+          "variables": 256,
+          "clauses": 32800,
+          "proof_rows": 3
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 300.5581389998042,
+          "solve_ms": 26.390010000341135,
+          "replay_ms": 114.24737099969207,
+          "total_ms": 441.1955199998374,
+          "variables": 256,
+          "clauses": 32800,
+          "proof_rows": 3
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 323.110067000016,
+          "solve_ms": 24.205148999953963,
+          "replay_ms": 123.13844100026472,
+          "total_ms": 470.45365700023467,
+          "variables": 256,
+          "clauses": 32800,
+          "proof_rows": 3
+        }
+      ],
+      "median": {
+        "compile_ms": 302.7148330002092,
+        "solve_ms": 24.732874000164884,
+        "replay_ms": 123.13844100026472,
+        "total_ms": 470.45365700023467
+      },
+      "warmup": [
+        {
+          "status": "infeasible",
+          "compile_ms": 412.167615999806,
+          "solve_ms": 31.49324300011358,
+          "replay_ms": 137.7154229999178,
+          "total_ms": 581.3762819998374,
+          "variables": 256,
+          "clauses": 32800,
+          "proof_rows": 3
+        }
+      ],
+      "peak_kib": 96136,
+      "case_fingerprint": "c375565dba7df48762c4e2894e18ef2063372e128d159d2bf61e16336298b5a7"
+    },
+    "mdag/three-pairs": {
+      "status": "feasible",
+      "samples": [
+        {
+          "status": "feasible",
+          "compile_ms": 494.38501000031465,
+          "solve_ms": 95.73757299995123,
+          "replay_ms": 13.25776199973916,
+          "total_ms": 603.380345000005,
+          "variables": 48,
+          "clauses": 28720,
+          "proof_rows": 0
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 427.51821799993195,
+          "solve_ms": 55.501341999843135,
+          "replay_ms": 12.917660999846703,
+          "total_ms": 495.9372209996218,
+          "variables": 48,
+          "clauses": 28720,
+          "proof_rows": 0
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 389.068447000227,
+          "solve_ms": 103.81141400011984,
+          "replay_ms": 17.73916399997688,
+          "total_ms": 510.61902500032375,
+          "variables": 48,
+          "clauses": 28720,
+          "proof_rows": 0
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 369.4234269996741,
+          "solve_ms": 65.01225600004545,
+          "replay_ms": 10.972745999879407,
+          "total_ms": 445.408428999599,
+          "variables": 48,
+          "clauses": 28720,
+          "proof_rows": 0
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 384.0372319996277,
+          "solve_ms": 77.68374900024355,
+          "replay_ms": 9.839133999776095,
+          "total_ms": 471.56011499964734,
+          "variables": 48,
+          "clauses": 28720,
+          "proof_rows": 0
+        }
+      ],
+      "median": {
+        "compile_ms": 389.068447000227,
+        "solve_ms": 77.68374900024355,
+        "replay_ms": 12.917660999846703,
+        "total_ms": 495.9372209996218
+      },
+      "warmup": [
+        {
+          "status": "feasible",
+          "compile_ms": 407.7998029997616,
+          "solve_ms": 76.89906799987511,
+          "replay_ms": 18.13798000011957,
+          "total_ms": 502.8368509997563,
+          "variables": 48,
+          "clauses": 28720,
+          "proof_rows": 0
+        }
+      ],
+      "peak_kib": 106796,
+      "case_fingerprint": "97038415ca997b939b6ef80f8946e3ff15ceb2955a9eff17ee86e7991cbd3488"
+    },
+    "mdag/uc-trits": {
+      "status": "infeasible",
+      "samples": [
+        {
+          "status": "infeasible",
+          "compile_ms": 12.047202999838191,
+          "solve_ms": 2.9402770001070166,
+          "replay_ms": 0.9119010001086281,
+          "total_ms": 15.899381000053836,
+          "variables": 45,
+          "clauses": 168,
+          "proof_rows": 5
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 9.083025000109046,
+          "solve_ms": 3.0468800000562624,
+          "replay_ms": 0.8683319997544459,
+          "total_ms": 12.998236999919754,
+          "variables": 45,
+          "clauses": 168,
+          "proof_rows": 5
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 9.038985000188404,
+          "solve_ms": 2.6248750000377186,
+          "replay_ms": 2.6788870000018505,
+          "total_ms": 14.342747000227973,
+          "variables": 45,
+          "clauses": 168,
+          "proof_rows": 5
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 10.244759999750386,
+          "solve_ms": 2.375619000304141,
+          "replay_ms": 0.9065339995686372,
+          "total_ms": 13.526912999623164,
+          "variables": 45,
+          "clauses": 168,
+          "proof_rows": 5
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 6.408553999790456,
+          "solve_ms": 4.1692930003591755,
+          "replay_ms": 0.8671349996802746,
+          "total_ms": 11.444981999829906,
+          "variables": 45,
+          "clauses": 168,
+          "proof_rows": 5
+        }
+      ],
+      "median": {
+        "compile_ms": 9.083025000109046,
+        "solve_ms": 2.9402770001070166,
+        "replay_ms": 0.9065339995686372,
+        "total_ms": 13.526912999623164
+      },
+      "warmup": [
+        {
+          "status": "infeasible",
+          "compile_ms": 11.089853999692423,
+          "solve_ms": 4.063344000314828,
+          "replay_ms": 0.9815419998631114,
+          "total_ms": 16.134739999870362,
+          "variables": 45,
+          "clauses": 168,
+          "proof_rows": 5
+        }
+      ],
+      "peak_kib": 77392,
+      "case_fingerprint": "36e819a644263148a1033bffe60033d8fb27421eae6e28a880fd54a616f8e30d"
+    },
+    "mdag/mixed-arrow": {
+      "status": "feasible",
+      "samples": [
+        {
+          "status": "feasible",
+          "compile_ms": 2.4644969998917077,
+          "solve_ms": 1.8547530003161228,
+          "replay_ms": 0.2720339998631971,
+          "total_ms": 4.5912840000710275,
+          "variables": 42,
+          "clauses": 276,
+          "proof_rows": 0
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 2.221495999947365,
+          "solve_ms": 1.3481490000231133,
+          "replay_ms": 0.44194700012667454,
+          "total_ms": 4.011592000097153,
+          "variables": 42,
+          "clauses": 276,
+          "proof_rows": 0
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 2.5668270000096527,
+          "solve_ms": 0.9482299997216614,
+          "replay_ms": 0.27515300007507904,
+          "total_ms": 3.790209999806393,
+          "variables": 42,
+          "clauses": 276,
+          "proof_rows": 0
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 2.025197999955708,
+          "solve_ms": 2.0433919999049976,
+          "replay_ms": 0.8341530001416686,
+          "total_ms": 4.902743000002374,
+          "variables": 42,
+          "clauses": 276,
+          "proof_rows": 0
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 1.7958349999389611,
+          "solve_ms": 2.1405219999905967,
+          "replay_ms": 0.27829200007545296,
+          "total_ms": 4.214649000005011,
+          "variables": 42,
+          "clauses": 276,
+          "proof_rows": 0
+        }
+      ],
+      "median": {
+        "compile_ms": 2.221495999947365,
+        "solve_ms": 1.8547530003161228,
+        "replay_ms": 0.27829200007545296,
+        "total_ms": 4.214649000005011
+      },
+      "warmup": [
+        {
+          "status": "feasible",
+          "compile_ms": 3.1184829999801877,
+          "solve_ms": 2.8746349998982623,
+          "replay_ms": 0.36665400011770544,
+          "total_ms": 6.3597719999961555,
+          "variables": 42,
+          "clauses": 276,
+          "proof_rows": 0
+        }
+      ],
+      "peak_kib": 81160,
+      "case_fingerprint": "cd31345f6c47a305749c02bd9d98b52f427a0b39c8554cf028f3261d1ecdf893"
+    },
+    "qpc/w": {
+      "status": "infeasible",
+      "samples": [
+        {
+          "status": "infeasible",
+          "compile_ms": 0.08331199978783843,
+          "solve_ms": 1.3130480001564138,
+          "replay_ms": 0.3016850000676641,
+          "total_ms": 1.6980450000119163,
+          "world_count": 27,
+          "proof_rows": 40,
+          "generated_nogoods": 51
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 0.057034999827010324,
+          "solve_ms": 1.869488000011188,
+          "replay_ms": 0.2974500002892455,
+          "total_ms": 2.223973000127444,
+          "world_count": 27,
+          "proof_rows": 40,
+          "generated_nogoods": 51
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 0.0567619999856106,
+          "solve_ms": 1.7168009999295464,
+          "replay_ms": 0.28709600019283243,
+          "total_ms": 2.0606590001079894,
+          "world_count": 27,
+          "proof_rows": 40,
+          "generated_nogoods": 51
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 0.21026100012022653,
+          "solve_ms": 1.3117720000082045,
+          "replay_ms": 2.579038000021683,
+          "total_ms": 4.101071000150114,
+          "world_count": 27,
+          "proof_rows": 40,
+          "generated_nogoods": 51
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 0.1096480000342126,
+          "solve_ms": 3.90956000001097,
+          "replay_ms": 0.4619639998963976,
+          "total_ms": 4.48117199994158,
+          "world_count": 27,
+          "proof_rows": 40,
+          "generated_nogoods": 51
+        }
+      ],
+      "median": {
+        "compile_ms": 0.08331199978783843,
+        "solve_ms": 1.7168009999295464,
+        "replay_ms": 0.3016850000676641,
+        "total_ms": 2.223973000127444
+      },
+      "warmup": [
+        {
+          "status": "infeasible",
+          "compile_ms": 0.10137199978998979,
+          "solve_ms": 644.008813000255,
+          "replay_ms": 0.35380799999984447,
+          "total_ms": 644.4639930000449,
+          "world_count": 27,
+          "proof_rows": 40,
+          "generated_nogoods": 51
+        }
+      ],
+      "peak_kib": 181520,
+      "case_fingerprint": "98a937e24ce11dae196e2c2ed4c3c647c7fa02b4f4c3063a931551a6832e4fbf"
+    },
+    "qpc/w-vacuum": {
+      "status": "feasible",
+      "samples": [
+        {
+          "status": "feasible",
+          "compile_ms": 0.15906700036794064,
+          "solve_ms": 1.9717159998435818,
+          "replay_ms": 0.08797899999990477,
+          "total_ms": 2.218762000211427,
+          "world_count": 64,
+          "proof_rows": 0,
+          "generated_nogoods": null
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 0.0610249999226653,
+          "solve_ms": 0.8486740002808801,
+          "replay_ms": 0.07946499999889056,
+          "total_ms": 0.989164000202436,
+          "world_count": 64,
+          "proof_rows": 0,
+          "generated_nogoods": null
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 0.07560699987152475,
+          "solve_ms": 0.5949669998699392,
+          "replay_ms": 0.12776299990946427,
+          "total_ms": 0.7983369996509282,
+          "world_count": 64,
+          "proof_rows": 0,
+          "generated_nogoods": null
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 0.055883999721118016,
+          "solve_ms": 0.45682700010729604,
+          "replay_ms": 0.06740300023011514,
+          "total_ms": 0.5801140000585292,
+          "world_count": 64,
+          "proof_rows": 0,
+          "generated_nogoods": null
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 0.04818499974135193,
+          "solve_ms": 2.812890000313928,
+          "replay_ms": 0.10323399965272984,
+          "total_ms": 2.9643089997080097,
+          "world_count": 64,
+          "proof_rows": 0,
+          "generated_nogoods": null
+        }
+      ],
+      "median": {
+        "compile_ms": 0.0610249999226653,
+        "solve_ms": 0.8486740002808801,
+        "replay_ms": 0.08797899999990477,
+        "total_ms": 0.989164000202436
+      },
+      "warmup": [
+        {
+          "status": "feasible",
+          "compile_ms": 0.17865300014818786,
+          "solve_ms": 688.0350550000003,
+          "replay_ms": 0.19606900013968698,
+          "total_ms": 688.4097770002882,
+          "world_count": 64,
+          "proof_rows": 0,
+          "generated_nogoods": null
+        }
+      ],
+      "peak_kib": 181572,
+      "case_fingerprint": "88cd22222e58cf0db22f5254b3e38338896a50403b6982cd273b21de823561b1"
+    },
+    "qpc/square-parity": {
+      "status": "infeasible",
+      "samples": [
+        {
+          "status": "infeasible",
+          "compile_ms": 0.10523500031922595,
+          "solve_ms": 16.00269499977003,
+          "replay_ms": 9.517600999970455,
+          "total_ms": 25.62553100005971,
+          "world_count": 4096,
+          "proof_rows": 304,
+          "generated_nogoods": 1024
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 0.08403999981965171,
+          "solve_ms": 11.311745000057272,
+          "replay_ms": 5.965931999980967,
+          "total_ms": 17.36171699985789,
+          "world_count": 4096,
+          "proof_rows": 304,
+          "generated_nogoods": 1024
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 0.19472499980111024,
+          "solve_ms": 18.81725000021106,
+          "replay_ms": 8.85033199983809,
+          "total_ms": 27.86230699985026,
+          "world_count": 4096,
+          "proof_rows": 304,
+          "generated_nogoods": 1024
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 0.08790499987298972,
+          "solve_ms": 50.36057699999219,
+          "replay_ms": 12.757183000303485,
+          "total_ms": 63.205665000168665,
+          "world_count": 4096,
+          "proof_rows": 304,
+          "generated_nogoods": 1024
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 0.11597100001381477,
+          "solve_ms": 25.14912300011929,
+          "replay_ms": 12.164508999831014,
+          "total_ms": 37.42960299996412,
+          "world_count": 4096,
+          "proof_rows": 304,
+          "generated_nogoods": 1024
+        }
+      ],
+      "median": {
+        "compile_ms": 0.10523500031922595,
+        "solve_ms": 18.81725000021106,
+        "replay_ms": 9.517600999970455,
+        "total_ms": 27.86230699985026
+      },
+      "warmup": [
+        {
+          "status": "infeasible",
+          "compile_ms": 0.6622689998039277,
+          "solve_ms": 701.464863000183,
+          "replay_ms": 11.302894999971613,
+          "total_ms": 713.4300269999585,
+          "world_count": 4096,
+          "proof_rows": 304,
+          "generated_nogoods": 1024
+        }
+      ],
+      "peak_kib": 182804,
+      "case_fingerprint": "c375565dba7df48762c4e2894e18ef2063372e128d159d2bf61e16336298b5a7"
+    },
+    "qpc/three-pairs": {
+      "status": "feasible",
+      "samples": [
+        {
+          "status": "feasible",
+          "compile_ms": 0.10145200030819979,
+          "solve_ms": 2.5242169999728503,
+          "replay_ms": 0.26480399992578896,
+          "total_ms": 2.890473000206839,
+          "world_count": 512,
+          "proof_rows": 0,
+          "generated_nogoods": null
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 0.07746100027361535,
+          "solve_ms": 0.9149109996542393,
+          "replay_ms": 0.13283300040711765,
+          "total_ms": 1.1252050003349723,
+          "world_count": 512,
+          "proof_rows": 0,
+          "generated_nogoods": null
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 0.06746400003976305,
+          "solve_ms": 0.646845000119356,
+          "replay_ms": 0.32524599964744993,
+          "total_ms": 1.039554999806569,
+          "world_count": 512,
+          "proof_rows": 0,
+          "generated_nogoods": null
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 0.067608999870572,
+          "solve_ms": 1.7837899999904039,
+          "replay_ms": 0.15978600004018517,
+          "total_ms": 2.011184999901161,
+          "world_count": 512,
+          "proof_rows": 0,
+          "generated_nogoods": null
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 0.06966599994484568,
+          "solve_ms": 1.1596190001910145,
+          "replay_ms": 0.12199699995107949,
+          "total_ms": 1.3512820000869397,
+          "world_count": 512,
+          "proof_rows": 0,
+          "generated_nogoods": null
+        }
+      ],
+      "median": {
+        "compile_ms": 0.06966599994484568,
+        "solve_ms": 1.1596190001910145,
+        "replay_ms": 0.15978600004018517,
+        "total_ms": 1.3512820000869397
+      },
+      "warmup": [
+        {
+          "status": "feasible",
+          "compile_ms": 0.117396999939956,
+          "solve_ms": 639.3821589999789,
+          "replay_ms": 0.3348000000187312,
+          "total_ms": 639.8343559999375,
+          "world_count": 512,
+          "proof_rows": 0,
+          "generated_nogoods": null
+        }
+      ],
+      "peak_kib": 184656,
+      "case_fingerprint": "97038415ca997b939b6ef80f8946e3ff15ceb2955a9eff17ee86e7991cbd3488"
+    },
+    "qpc/uc-trits": {
+      "status": "infeasible",
+      "samples": [
+        {
+          "status": "infeasible",
+          "compile_ms": 0.08947400010583806,
+          "solve_ms": 1.9599040001594403,
+          "replay_ms": 0.3923179997400439,
+          "total_ms": 2.4416960000053223,
+          "world_count": 9,
+          "proof_rows": 55,
+          "generated_nogoods": 60
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 0.06487699965873617,
+          "solve_ms": 4.453152000223781,
+          "replay_ms": 0.3777490001084516,
+          "total_ms": 4.895777999990969,
+          "world_count": 9,
+          "proof_rows": 55,
+          "generated_nogoods": 60
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 0.08176300025297678,
+          "solve_ms": 2.4540229997001006,
+          "replay_ms": 0.6300660002125369,
+          "total_ms": 3.1658520001656143,
+          "world_count": 9,
+          "proof_rows": 55,
+          "generated_nogoods": 60
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 0.06483499964815564,
+          "solve_ms": 2.4925900002017443,
+          "replay_ms": 0.4989640001440421,
+          "total_ms": 3.056388999993942,
+          "world_count": 9,
+          "proof_rows": 55,
+          "generated_nogoods": 60
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": 0.061764000292896526,
+          "solve_ms": 1.7259480000575422,
+          "replay_ms": 0.6886239998493693,
+          "total_ms": 2.476336000199808,
+          "world_count": 9,
+          "proof_rows": 55,
+          "generated_nogoods": 60
+        }
+      ],
+      "median": {
+        "compile_ms": 0.06487699965873617,
+        "solve_ms": 2.4540229997001006,
+        "replay_ms": 0.4989640001440421,
+        "total_ms": 3.056388999993942
+      },
+      "warmup": [
+        {
+          "status": "infeasible",
+          "compile_ms": 0.10996999981216504,
+          "solve_ms": 637.856044000273,
+          "replay_ms": 0.48400299965578597,
+          "total_ms": 638.4500169997409,
+          "world_count": 9,
+          "proof_rows": 55,
+          "generated_nogoods": 60
+        }
+      ],
+      "peak_kib": 185996,
+      "case_fingerprint": "36e819a644263148a1033bffe60033d8fb27421eae6e28a880fd54a616f8e30d"
+    },
+    "qpc/mixed-arrow": {
+      "status": "feasible",
+      "samples": [
+        {
+          "status": "feasible",
+          "compile_ms": 0.07965800023157499,
+          "solve_ms": 1.791758999843296,
+          "replay_ms": 0.22907799984750454,
+          "total_ms": 2.1004949999223754,
+          "world_count": 27,
+          "proof_rows": 0,
+          "generated_nogoods": null
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 0.06671499977528583,
+          "solve_ms": 1.0159130001738959,
+          "replay_ms": 0.07140500019886531,
+          "total_ms": 1.154033000148047,
+          "world_count": 27,
+          "proof_rows": 0,
+          "generated_nogoods": null
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 0.049981000302068423,
+          "solve_ms": 0.8668870000292372,
+          "replay_ms": 0.1838379998844175,
+          "total_ms": 1.1007060002157232,
+          "world_count": 27,
+          "proof_rows": 0,
+          "generated_nogoods": null
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 0.05450299977383111,
+          "solve_ms": 1.0735060000115482,
+          "replay_ms": 0.10931199994956842,
+          "total_ms": 1.2373209997349477,
+          "world_count": 27,
+          "proof_rows": 0,
+          "generated_nogoods": null
+        },
+        {
+          "status": "feasible",
+          "compile_ms": 0.05033800016462919,
+          "solve_ms": 1.2607210001078784,
+          "replay_ms": 0.07200699974418967,
+          "total_ms": 1.3830660000166972,
+          "world_count": 27,
+          "proof_rows": 0,
+          "generated_nogoods": null
+        }
+      ],
+      "median": {
+        "compile_ms": 0.05450299977383111,
+        "solve_ms": 1.0735060000115482,
+        "replay_ms": 0.10931199994956842,
+        "total_ms": 1.2373209997349477
+      },
+      "warmup": [
+        {
+          "status": "feasible",
+          "compile_ms": 0.18016099966189358,
+          "solve_ms": 763.2540780000454,
+          "replay_ms": 0.1225280002472573,
+          "total_ms": 763.5567669999546,
+          "world_count": 27,
+          "proof_rows": 0,
+          "generated_nogoods": null
+        }
+      ],
+      "peak_kib": 182568,
+      "case_fingerprint": "cd31345f6c47a305749c02bd9d98b52f427a0b39c8554cf028f3261d1ecdf893"
+    },
+    "fraser-lazy/w": {
+      "status": "infeasible",
+      "samples": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 5.022245999953157,
+          "replay_ms": 0.9478490001129103,
+          "total_ms": 5.970095000066067,
+          "receipt_bytes": 1381,
+          "proof_rows": 31,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 7,
+            "scans": 162,
+            "cuts": 42,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 4.680620999806706,
+          "replay_ms": 0.6989420003264968,
+          "total_ms": 5.379563000133203,
+          "receipt_bytes": 1381,
+          "proof_rows": 31,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 7,
+            "scans": 162,
+            "cuts": 42,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 4.702178000115964,
+          "replay_ms": 0.7248219999382854,
+          "total_ms": 5.4270000000542495,
+          "receipt_bytes": 1381,
+          "proof_rows": 31,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 7,
+            "scans": 162,
+            "cuts": 42,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 5.9303859998181,
+          "replay_ms": 0.6580110002687434,
+          "total_ms": 6.588397000086843,
+          "receipt_bytes": 1381,
+          "proof_rows": 31,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 7,
+            "scans": 162,
+            "cuts": 42,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 5.218483999669843,
+          "replay_ms": 0.7096440003806492,
+          "total_ms": 5.928128000050492,
+          "receipt_bytes": 1381,
+          "proof_rows": 31,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 7,
+            "scans": 162,
+            "cuts": 42,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 5.022245999953157,
+        "replay_ms": 0.7096440003806492,
+        "total_ms": 5.928128000050492
+      },
+      "warmup": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 15.96217099995556,
+          "replay_ms": 0.9459949997108197,
+          "total_ms": 16.90816599966638,
+          "receipt_bytes": 1381,
+          "proof_rows": 31,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 7,
+            "scans": 162,
+            "cuts": 42,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "peak_kib": 24000,
+      "case_fingerprint": "98a937e24ce11dae196e2c2ed4c3c647c7fa02b4f4c3063a931551a6832e4fbf"
+    },
+    "fraser-lazy/w-vacuum": {
+      "status": "feasible",
+      "samples": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.5477280001286999,
+          "replay_ms": 0.13097000010020565,
+          "total_ms": 0.6786980002289056,
+          "receipt_bytes": 476,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.4378789999464061,
+          "replay_ms": 0.12335000019447762,
+          "total_ms": 0.5612290001408837,
+          "receipt_bytes": 476,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.557544000002963,
+          "replay_ms": 0.12210600016260287,
+          "total_ms": 0.6796500001655659,
+          "receipt_bytes": 476,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.4398749997562845,
+          "replay_ms": 0.12146200015195063,
+          "total_ms": 0.5613369999082352,
+          "receipt_bytes": 476,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.5339859999367036,
+          "replay_ms": 0.11710599983416614,
+          "total_ms": 0.6510919997708697,
+          "receipt_bytes": 476,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 0.5339859999367036,
+        "replay_ms": 0.12210600016260287,
+        "total_ms": 0.6510919997708697
+      },
+      "warmup": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 16.037303999837604,
+          "replay_ms": 0.2024780001192994,
+          "total_ms": 16.239781999956904,
+          "receipt_bytes": 476,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "peak_kib": 24128,
+      "case_fingerprint": "88cd22222e58cf0db22f5254b3e38338896a50403b6982cd273b21de823561b1"
+    },
+    "fraser-lazy/square-parity": {
+      "status": "infeasible",
+      "samples": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 9.621659000004001,
+          "replay_ms": 2.4788059999991674,
+          "total_ms": 12.100465000003169,
+          "receipt_bytes": 4332,
+          "proof_rows": 98,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 5,
+            "scans": 398,
+            "cuts": 128,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 10.23359700002402,
+          "replay_ms": 3.3970790000239504,
+          "total_ms": 13.63067600004797,
+          "receipt_bytes": 4332,
+          "proof_rows": 98,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 5,
+            "scans": 398,
+            "cuts": 128,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 12.128137000217976,
+          "replay_ms": 2.003293999678135,
+          "total_ms": 14.13143099989611,
+          "receipt_bytes": 4332,
+          "proof_rows": 98,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 5,
+            "scans": 398,
+            "cuts": 128,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 10.842696000054275,
+          "replay_ms": 2.9163379999772587,
+          "total_ms": 13.759034000031534,
+          "receipt_bytes": 4332,
+          "proof_rows": 98,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 5,
+            "scans": 398,
+            "cuts": 128,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 10.280564999902708,
+          "replay_ms": 1.8812940002135292,
+          "total_ms": 12.161859000116237,
+          "receipt_bytes": 4332,
+          "proof_rows": 98,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 5,
+            "scans": 398,
+            "cuts": 128,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 10.280564999902708,
+        "replay_ms": 2.4788059999991674,
+        "total_ms": 13.63067600004797
+      },
+      "warmup": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 34.61039300009361,
+          "replay_ms": 3.8382309999178688,
+          "total_ms": 38.44862400001148,
+          "receipt_bytes": 4332,
+          "proof_rows": 98,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 5,
+            "scans": 398,
+            "cuts": 128,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "peak_kib": 24132,
+      "case_fingerprint": "c375565dba7df48762c4e2894e18ef2063372e128d159d2bf61e16336298b5a7"
+    },
+    "fraser-lazy/three-pairs": {
+      "status": "feasible",
+      "samples": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 1.324171000305796,
+          "replay_ms": 2.2733989999323967,
+          "total_ms": 3.5975700002381927,
+          "receipt_bytes": 516,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 512,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 512,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 2.978943000016443,
+          "replay_ms": 0.7191419999799109,
+          "total_ms": 3.698084999996354,
+          "receipt_bytes": 516,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 512,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 512,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 4.699244999756047,
+          "replay_ms": 1.891856999918673,
+          "total_ms": 6.59110199967472,
+          "receipt_bytes": 516,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 512,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 512,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 1.2173200002507656,
+          "replay_ms": 0.6716709999636805,
+          "total_ms": 1.888991000214446,
+          "receipt_bytes": 516,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 512,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 512,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 3.1898519996502728,
+          "replay_ms": 0.819508000404312,
+          "total_ms": 4.009360000054585,
+          "receipt_bytes": 516,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 512,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 512,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 2.978943000016443,
+        "replay_ms": 0.819508000404312,
+        "total_ms": 3.698084999996354
+      },
+      "warmup": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 24.225557000136178,
+          "replay_ms": 0.6991099999140715,
+          "total_ms": 24.92466700005025,
+          "receipt_bytes": 516,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 512,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 512,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "peak_kib": 24132,
+      "case_fingerprint": "97038415ca997b939b6ef80f8946e3ff15ceb2955a9eff17ee86e7991cbd3488"
+    },
+    "fraser-lazy/uc-trits": {
+      "status": "infeasible",
+      "samples": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 11.251361000176985,
+          "replay_ms": 1.3557939996644564,
+          "total_ms": 12.607154999841441,
+          "receipt_bytes": 2174,
+          "proof_rows": 68,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 11,
+            "scans": 90,
+            "cuts": 60,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 18.233676999898307,
+          "replay_ms": 4.031304999898566,
+          "total_ms": 22.264981999796873,
+          "receipt_bytes": 2174,
+          "proof_rows": 68,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 11,
+            "scans": 90,
+            "cuts": 60,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 14.612099999794737,
+          "replay_ms": 2.0027740001751226,
+          "total_ms": 16.61487399996986,
+          "receipt_bytes": 2174,
+          "proof_rows": 68,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 11,
+            "scans": 90,
+            "cuts": 60,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 13.954799999737588,
+          "replay_ms": 3.203085000222927,
+          "total_ms": 17.157884999960515,
+          "receipt_bytes": 2174,
+          "proof_rows": 68,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 11,
+            "scans": 90,
+            "cuts": 60,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 9.034036999764794,
+          "replay_ms": 1.6650030001983396,
+          "total_ms": 10.699039999963134,
+          "receipt_bytes": 2174,
+          "proof_rows": 68,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 11,
+            "scans": 90,
+            "cuts": 60,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 13.954799999737588,
+        "replay_ms": 2.0027740001751226,
+        "total_ms": 16.61487399996986
+      },
+      "warmup": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 57.35396199997922,
+          "replay_ms": 3.4249020000061137,
+          "total_ms": 60.77886399998533,
+          "receipt_bytes": 2174,
+          "proof_rows": 68,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 11,
+            "scans": 90,
+            "cuts": 60,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "peak_kib": 23920,
+      "case_fingerprint": "36e819a644263148a1033bffe60033d8fb27421eae6e28a880fd54a616f8e30d"
+    },
+    "fraser-lazy/mixed-arrow": {
+      "status": "feasible",
+      "samples": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 2.7543100000002596,
+          "replay_ms": 0.23116300008041435,
+          "total_ms": 2.985473000080674,
+          "receipt_bytes": 397,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 27,
+            "entries": 12,
+            "solver_variables": 21,
+            "iterations": 3,
+            "scans": 81,
+            "cuts": 12,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 3.1882859998404456,
+          "replay_ms": 0.14775700037716888,
+          "total_ms": 3.3360430002176145,
+          "receipt_bytes": 397,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 27,
+            "entries": 12,
+            "solver_variables": 21,
+            "iterations": 3,
+            "scans": 81,
+            "cuts": 12,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 2.125483000327222,
+          "replay_ms": 0.1516119996267662,
+          "total_ms": 2.277094999953988,
+          "receipt_bytes": 397,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 27,
+            "entries": 12,
+            "solver_variables": 21,
+            "iterations": 3,
+            "scans": 81,
+            "cuts": 12,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 3.4016930003417656,
+          "replay_ms": 0.1467769998271251,
+          "total_ms": 3.5484700001688907,
+          "receipt_bytes": 397,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 27,
+            "entries": 12,
+            "solver_variables": 21,
+            "iterations": 3,
+            "scans": 81,
+            "cuts": 12,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 3.384372000255098,
+          "replay_ms": 1.0674179998204636,
+          "total_ms": 4.451790000075562,
+          "receipt_bytes": 397,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 27,
+            "entries": 12,
+            "solver_variables": 21,
+            "iterations": 3,
+            "scans": 81,
+            "cuts": 12,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 3.1882859998404456,
+        "replay_ms": 0.1516119996267662,
+        "total_ms": 3.3360430002176145
+      },
+      "warmup": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 26.049071999750595,
+          "replay_ms": 1.0445380003147875,
+          "total_ms": 27.093610000065382,
+          "receipt_bytes": 397,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 27,
+            "entries": 12,
+            "solver_variables": 21,
+            "iterations": 3,
+            "scans": 81,
+            "cuts": 12,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "peak_kib": 24124,
+      "case_fingerprint": "cd31345f6c47a305749c02bd9d98b52f427a0b39c8554cf028f3261d1ecdf893"
+    },
+    "fraser-eager/w": {
+      "status": "infeasible",
+      "samples": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 3.6061149999113695,
+          "replay_ms": 1.1184979998688505,
+          "total_ms": 4.72461299978022,
+          "receipt_bytes": 3154,
+          "proof_rows": 45,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 3.5422679998191597,
+          "replay_ms": 2.0150440000179515,
+          "total_ms": 5.557311999837111,
+          "receipt_bytes": 3154,
+          "proof_rows": 45,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 6.325578000087262,
+          "replay_ms": 1.466597000217007,
+          "total_ms": 7.792175000304269,
+          "receipt_bytes": 3154,
+          "proof_rows": 45,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 6.6754290000972105,
+          "replay_ms": 1.2985409998691466,
+          "total_ms": 7.973969999966357,
+          "receipt_bytes": 3154,
+          "proof_rows": 45,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 3.3846360001916764,
+          "replay_ms": 1.7295600000579725,
+          "total_ms": 5.114196000249649,
+          "receipt_bytes": 3154,
+          "proof_rows": 45,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 3.6061149999113695,
+        "replay_ms": 1.466597000217007,
+        "total_ms": 5.557311999837111
+      },
+      "warmup": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 16.235117000178434,
+          "replay_ms": 1.6135099999701197,
+          "total_ms": 17.848627000148554,
+          "receipt_bytes": 3154,
+          "proof_rows": 45,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        }
+      ],
+      "peak_kib": 24188,
+      "case_fingerprint": "98a937e24ce11dae196e2c2ed4c3c647c7fa02b4f4c3063a931551a6832e4fbf"
+    },
+    "fraser-eager/w-vacuum": {
+      "status": "feasible",
+      "samples": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 2.537971000037942,
+          "replay_ms": 0.14846199974272167,
+          "total_ms": 2.6864329997806635,
+          "receipt_bytes": 479,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 256,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 2.9400690000329632,
+          "replay_ms": 0.14036800030226004,
+          "total_ms": 3.0804370003352233,
+          "receipt_bytes": 479,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 256,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 1.3345689999368915,
+          "replay_ms": 0.13436000017463812,
+          "total_ms": 1.4689290001115296,
+          "receipt_bytes": 479,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 256,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 1.1403390003579261,
+          "replay_ms": 0.12859999969805358,
+          "total_ms": 1.2689390000559797,
+          "receipt_bytes": 479,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 256,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 1.3551679999181943,
+          "replay_ms": 1.6416460002801614,
+          "total_ms": 2.9968140001983556,
+          "receipt_bytes": 479,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 256,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 1.3551679999181943,
+        "replay_ms": 0.14036800030226004,
+        "total_ms": 2.6864329997806635
+      },
+      "warmup": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 16.57669199994416,
+          "replay_ms": 0.27542499992705416,
+          "total_ms": 16.852116999871214,
+          "receipt_bytes": 479,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 256,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "peak_kib": 23916,
+      "case_fingerprint": "88cd22222e58cf0db22f5254b3e38338896a50403b6982cd273b21de823561b1"
+    },
+    "fraser-eager/square-parity": {
+      "status": "infeasible",
+      "samples": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 881.0384690000319,
+          "replay_ms": 495.70455799994306,
+          "total_ms": 1376.743026999975,
+          "receipt_bytes": 804359,
+          "proof_rows": 6023,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 32768
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 826.4108300004409,
+          "replay_ms": 515.1755439997032,
+          "total_ms": 1341.5863740001441,
+          "receipt_bytes": 804359,
+          "proof_rows": 6023,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 32768
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 908.8741979999213,
+          "replay_ms": 569.0228480002588,
+          "total_ms": 1477.8970460001801,
+          "receipt_bytes": 804359,
+          "proof_rows": 6023,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 32768
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 873.917302999871,
+          "replay_ms": 563.1398189998436,
+          "total_ms": 1437.0571219997146,
+          "receipt_bytes": 804359,
+          "proof_rows": 6023,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 32768
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 976.4682250001897,
+          "replay_ms": 526.9192249998014,
+          "total_ms": 1503.387449999991,
+          "receipt_bytes": 804359,
+          "proof_rows": 6023,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 32768
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 881.0384690000319,
+        "replay_ms": 526.9192249998014,
+        "total_ms": 1437.0571219997146
+      },
+      "warmup": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 800.322769000104,
+          "replay_ms": 550.019316000089,
+          "total_ms": 1350.342085000193,
+          "receipt_bytes": 804359,
+          "proof_rows": 6023,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 32768
+          }
+        }
+      ],
+      "peak_kib": 42424,
+      "case_fingerprint": "c375565dba7df48762c4e2894e18ef2063372e128d159d2bf61e16336298b5a7"
+    },
+    "fraser-eager/three-pairs": {
+      "status": "feasible",
+      "samples": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 177.02792299996872,
+          "replay_ms": 0.9341320001112763,
+          "total_ms": 177.96205500008,
+          "receipt_bytes": 521,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 512,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 512,
+            "cuts": 28672,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 190.278925000257,
+          "replay_ms": 0.8242029998655198,
+          "total_ms": 191.10312800012252,
+          "receipt_bytes": 521,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 512,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 512,
+            "cuts": 28672,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 140.42656600031478,
+          "replay_ms": 0.8386979998249444,
+          "total_ms": 141.26526400013972,
+          "receipt_bytes": 521,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 512,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 512,
+            "cuts": 28672,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 248.6217509999733,
+          "replay_ms": 1.3181090002944984,
+          "total_ms": 249.9398600002678,
+          "receipt_bytes": 521,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 512,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 512,
+            "cuts": 28672,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 141.2067119999847,
+          "replay_ms": 0.8741520000512537,
+          "total_ms": 142.08086400003594,
+          "receipt_bytes": 521,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 512,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 512,
+            "cuts": 28672,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 177.02792299996872,
+        "replay_ms": 0.8741520000512537,
+        "total_ms": 177.96205500008
+      },
+      "warmup": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 187.490501999946,
+          "replay_ms": 0.7973990000209596,
+          "total_ms": 188.28790099996695,
+          "receipt_bytes": 521,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 512,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 512,
+            "cuts": 28672,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "peak_kib": 32500,
+      "case_fingerprint": "97038415ca997b939b6ef80f8946e3ff15ceb2955a9eff17ee86e7991cbd3488"
+    },
+    "fraser-eager/uc-trits": {
+      "status": "infeasible",
+      "samples": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 8.003099000234215,
+          "replay_ms": 2.2482740000668855,
+          "total_ms": 10.2513730003011,
+          "receipt_bytes": 3092,
+          "proof_rows": 50,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 5.9543920001488,
+          "replay_ms": 3.099536999798147,
+          "total_ms": 9.053928999946947,
+          "receipt_bytes": 3092,
+          "proof_rows": 50,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 5.299908000324649,
+          "replay_ms": 1.6604809998170822,
+          "total_ms": 6.960389000141731,
+          "receipt_bytes": 3092,
+          "proof_rows": 50,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 5.54909900029088,
+          "replay_ms": 2.7871150000464695,
+          "total_ms": 8.33621400033735,
+          "receipt_bytes": 3092,
+          "proof_rows": 50,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 6.14661999998134,
+          "replay_ms": 2.138580000064394,
+          "total_ms": 8.285200000045734,
+          "receipt_bytes": 3092,
+          "proof_rows": 50,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 5.9543920001488,
+        "replay_ms": 2.2482740000668855,
+        "total_ms": 8.33621400033735
+      },
+      "warmup": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 24.030050999954256,
+          "replay_ms": 4.078233999734948,
+          "total_ms": 28.108284999689204,
+          "receipt_bytes": 3092,
+          "proof_rows": 50,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        }
+      ],
+      "peak_kib": 24328,
+      "case_fingerprint": "36e819a644263148a1033bffe60033d8fb27421eae6e28a880fd54a616f8e30d"
+    },
+    "fraser-eager/mixed-arrow": {
+      "status": "feasible",
+      "samples": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 2.1403650002866925,
+          "replay_ms": 0.10525699963181978,
+          "total_ms": 2.2456219999185123,
+          "receipt_bytes": 399,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 27,
+            "entries": 12,
+            "solver_variables": 21,
+            "iterations": 1,
+            "scans": 27,
+            "cuts": 243,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 1.2525449997156102,
+          "replay_ms": 0.16642900027363794,
+          "total_ms": 1.4189739999892481,
+          "receipt_bytes": 399,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 27,
+            "entries": 12,
+            "solver_variables": 21,
+            "iterations": 1,
+            "scans": 27,
+            "cuts": 243,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 2.318168999863701,
+          "replay_ms": 0.10230199995930889,
+          "total_ms": 2.42047099982301,
+          "receipt_bytes": 399,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 27,
+            "entries": 12,
+            "solver_variables": 21,
+            "iterations": 1,
+            "scans": 27,
+            "cuts": 243,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 1.4969170001677412,
+          "replay_ms": 0.13114100011080154,
+          "total_ms": 1.6280580002785427,
+          "receipt_bytes": 399,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 27,
+            "entries": 12,
+            "solver_variables": 21,
+            "iterations": 1,
+            "scans": 27,
+            "cuts": 243,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 1.7816029999266902,
+          "replay_ms": 0.2826619997904345,
+          "total_ms": 2.0642649997171247,
+          "receipt_bytes": 399,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 27,
+            "entries": 12,
+            "solver_variables": 21,
+            "iterations": 1,
+            "scans": 27,
+            "cuts": 243,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 1.7816029999266902,
+        "replay_ms": 0.13114100011080154,
+        "total_ms": 2.0642649997171247
+      },
+      "warmup": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 16.07861000002231,
+          "replay_ms": 0.12861799996244372,
+          "total_ms": 16.207227999984752,
+          "receipt_bytes": 399,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 27,
+            "entries": 12,
+            "solver_variables": 21,
+            "iterations": 1,
+            "scans": 27,
+            "cuts": 243,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "peak_kib": 24124,
+      "case_fingerprint": "cd31345f6c47a305749c02bd9d98b52f427a0b39c8554cf028f3261d1ecdf893"
+    },
+    "district-lazy/w": {
+      "status": "infeasible",
+      "samples": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 5.1475689997459995,
+          "replay_ms": 0.6141880003269762,
+          "total_ms": 5.761757000072976,
+          "receipt_bytes": 1383,
+          "proof_rows": 31,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 7,
+            "scans": 162,
+            "cuts": 42,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 6.795851999868319,
+          "replay_ms": 0.9483030003138992,
+          "total_ms": 7.744155000182218,
+          "receipt_bytes": 1383,
+          "proof_rows": 31,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 7,
+            "scans": 162,
+            "cuts": 42,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 6.6725840001709,
+          "replay_ms": 0.8442339999419346,
+          "total_ms": 7.516818000112835,
+          "receipt_bytes": 1383,
+          "proof_rows": 31,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 7,
+            "scans": 162,
+            "cuts": 42,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 9.843887999977596,
+          "replay_ms": 1.5633750003871683,
+          "total_ms": 11.407263000364765,
+          "receipt_bytes": 1383,
+          "proof_rows": 31,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 7,
+            "scans": 162,
+            "cuts": 42,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 5.031670999869675,
+          "replay_ms": 0.9470199997849704,
+          "total_ms": 5.978690999654646,
+          "receipt_bytes": 1383,
+          "proof_rows": 31,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 7,
+            "scans": 162,
+            "cuts": 42,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 6.6725840001709,
+        "replay_ms": 0.9470199997849704,
+        "total_ms": 7.516818000112835
+      },
+      "warmup": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 14.125229999990552,
+          "replay_ms": 1.435512000171002,
+          "total_ms": 15.560742000161554,
+          "receipt_bytes": 1383,
+          "proof_rows": 31,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 7,
+            "scans": 162,
+            "cuts": 42,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "peak_kib": 24064,
+      "case_fingerprint": "98a937e24ce11dae196e2c2ed4c3c647c7fa02b4f4c3063a931551a6832e4fbf"
+    },
+    "district-lazy/w-vacuum": {
+      "status": "feasible",
+      "samples": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.6023639998602448,
+          "replay_ms": 0.1513619999968796,
+          "total_ms": 0.7537259998571244,
+          "receipt_bytes": 478,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.5978990002404316,
+          "replay_ms": 0.13681899963557953,
+          "total_ms": 0.7347179998760112,
+          "receipt_bytes": 478,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.6170270003167388,
+          "replay_ms": 0.1312949998464319,
+          "total_ms": 0.7483220001631707,
+          "receipt_bytes": 478,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.43466899978739093,
+          "replay_ms": 0.12750700034303009,
+          "total_ms": 0.562176000130421,
+          "receipt_bytes": 478,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.43668000034813304,
+          "replay_ms": 0.12826800002585514,
+          "total_ms": 0.5649480003739882,
+          "receipt_bytes": 478,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 0.5978990002404316,
+        "replay_ms": 0.1312949998464319,
+        "total_ms": 0.7347179998760112
+      },
+      "warmup": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 12.500649000230624,
+          "replay_ms": 0.18939799974759808,
+          "total_ms": 12.690046999978222,
+          "receipt_bytes": 478,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "peak_kib": 24060,
+      "case_fingerprint": "88cd22222e58cf0db22f5254b3e38338896a50403b6982cd273b21de823561b1"
+    },
+    "district-lazy/square-parity": {
+      "status": "infeasible",
+      "samples": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 7.746177000171883,
+          "replay_ms": 1.8172730001424497,
+          "total_ms": 9.563450000314333,
+          "receipt_bytes": 4334,
+          "proof_rows": 98,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 5,
+            "scans": 398,
+            "cuts": 128,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 8.428848000221478,
+          "replay_ms": 2.2194539997144602,
+          "total_ms": 10.648301999935939,
+          "receipt_bytes": 4334,
+          "proof_rows": 98,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 5,
+            "scans": 398,
+            "cuts": 128,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 8.153994000167586,
+          "replay_ms": 2.4654479998389434,
+          "total_ms": 10.61944200000653,
+          "receipt_bytes": 4334,
+          "proof_rows": 98,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 5,
+            "scans": 398,
+            "cuts": 128,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 7.065664000037941,
+          "replay_ms": 2.1708449999096047,
+          "total_ms": 9.236508999947546,
+          "receipt_bytes": 4334,
+          "proof_rows": 98,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 5,
+            "scans": 398,
+            "cuts": 128,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 7.154671999614948,
+          "replay_ms": 2.0650070000556298,
+          "total_ms": 9.219678999670577,
+          "receipt_bytes": 4334,
+          "proof_rows": 98,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 5,
+            "scans": 398,
+            "cuts": 128,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 7.746177000171883,
+        "replay_ms": 2.1708449999096047,
+        "total_ms": 9.563450000314333
+      },
+      "warmup": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 22.806866999872,
+          "replay_ms": 2.300781000030838,
+          "total_ms": 25.107647999902838,
+          "receipt_bytes": 4334,
+          "proof_rows": 98,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 5,
+            "scans": 398,
+            "cuts": 128,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "peak_kib": 24132,
+      "case_fingerprint": "c375565dba7df48762c4e2894e18ef2063372e128d159d2bf61e16336298b5a7"
+    },
+    "district-lazy/three-pairs": {
+      "status": "feasible",
+      "samples": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.5804190000162635,
+          "replay_ms": 0.13273000013214187,
+          "total_ms": 0.7131490001484053,
+          "receipt_bytes": 442,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 8,
+            "entries": 12,
+            "solver_variables": 12,
+            "iterations": 1,
+            "scans": 8,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.39065000009941286,
+          "replay_ms": 0.3531269999257347,
+          "total_ms": 0.7437770000251476,
+          "receipt_bytes": 442,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 8,
+            "entries": 12,
+            "solver_variables": 12,
+            "iterations": 1,
+            "scans": 8,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.3329270002723206,
+          "replay_ms": 0.11551399984455202,
+          "total_ms": 0.4484410001168726,
+          "receipt_bytes": 442,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 8,
+            "entries": 12,
+            "solver_variables": 12,
+            "iterations": 1,
+            "scans": 8,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.40649699985806365,
+          "replay_ms": 0.11942199989789515,
+          "total_ms": 0.5259189997559588,
+          "receipt_bytes": 442,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 8,
+            "entries": 12,
+            "solver_variables": 12,
+            "iterations": 1,
+            "scans": 8,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.5438050002339878,
+          "replay_ms": 0.11987399966528756,
+          "total_ms": 0.6636789998992754,
+          "receipt_bytes": 442,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 8,
+            "entries": 12,
+            "solver_variables": 12,
+            "iterations": 1,
+            "scans": 8,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 0.40649699985806365,
+        "replay_ms": 0.11987399966528756,
+        "total_ms": 0.6636789998992754
+      },
+      "warmup": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 11.77146099962556,
+          "replay_ms": 0.1751920003698615,
+          "total_ms": 11.946652999995422,
+          "receipt_bytes": 442,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 8,
+            "entries": 12,
+            "solver_variables": 12,
+            "iterations": 1,
+            "scans": 8,
+            "cuts": 0,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "peak_kib": 24052,
+      "case_fingerprint": "97038415ca997b939b6ef80f8946e3ff15ceb2955a9eff17ee86e7991cbd3488"
+    },
+    "district-lazy/uc-trits": {
+      "status": "infeasible",
+      "samples": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 6.707473000005848,
+          "replay_ms": 1.5373410001302545,
+          "total_ms": 8.244814000136103,
+          "receipt_bytes": 2176,
+          "proof_rows": 68,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 11,
+            "scans": 90,
+            "cuts": 60,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 8.691445999829739,
+          "replay_ms": 3.110951000053319,
+          "total_ms": 11.802396999883058,
+          "receipt_bytes": 2176,
+          "proof_rows": 68,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 11,
+            "scans": 90,
+            "cuts": 60,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 9.594226999979583,
+          "replay_ms": 2.258897000047,
+          "total_ms": 11.853124000026583,
+          "receipt_bytes": 2176,
+          "proof_rows": 68,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 11,
+            "scans": 90,
+            "cuts": 60,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 6.704447999709373,
+          "replay_ms": 1.8162190003749856,
+          "total_ms": 8.520667000084359,
+          "receipt_bytes": 2176,
+          "proof_rows": 68,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 11,
+            "scans": 90,
+            "cuts": 60,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 20.762618999924598,
+          "replay_ms": 1.5817929997865576,
+          "total_ms": 22.344411999711156,
+          "receipt_bytes": 2176,
+          "proof_rows": 68,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 11,
+            "scans": 90,
+            "cuts": 60,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 8.691445999829739,
+        "replay_ms": 1.8162190003749856,
+        "total_ms": 11.802396999883058
+      },
+      "warmup": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 23.645926999961375,
+          "replay_ms": 1.57094899986987,
+          "total_ms": 25.216875999831245,
+          "receipt_bytes": 2176,
+          "proof_rows": 68,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 11,
+            "scans": 90,
+            "cuts": 60,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "peak_kib": 24328,
+      "case_fingerprint": "36e819a644263148a1033bffe60033d8fb27421eae6e28a880fd54a616f8e30d"
+    },
+    "district-lazy/mixed-arrow": {
+      "status": "feasible",
+      "samples": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 1.5110620001905772,
+          "replay_ms": 0.11551199986570282,
+          "total_ms": 1.62657400005628,
+          "receipt_bytes": 390,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 6,
+            "entries": 9,
+            "solver_variables": 20,
+            "iterations": 3,
+            "scans": 18,
+            "cuts": 4,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.8176279998224345,
+          "replay_ms": 2.2354610000547837,
+          "total_ms": 3.053088999877218,
+          "receipt_bytes": 390,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 6,
+            "entries": 9,
+            "solver_variables": 20,
+            "iterations": 3,
+            "scans": 18,
+            "cuts": 4,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 1.2712200000351004,
+          "replay_ms": 0.09845300019151182,
+          "total_ms": 1.3696730002266122,
+          "receipt_bytes": 390,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 6,
+            "entries": 9,
+            "solver_variables": 20,
+            "iterations": 3,
+            "scans": 18,
+            "cuts": 4,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 1.2689420000242535,
+          "replay_ms": 0.10662700015018345,
+          "total_ms": 1.375569000174437,
+          "receipt_bytes": 390,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 6,
+            "entries": 9,
+            "solver_variables": 20,
+            "iterations": 3,
+            "scans": 18,
+            "cuts": 4,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.7145419999687874,
+          "replay_ms": 0.08445699995718314,
+          "total_ms": 0.7989989999259706,
+          "receipt_bytes": 390,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 6,
+            "entries": 9,
+            "solver_variables": 20,
+            "iterations": 3,
+            "scans": 18,
+            "cuts": 4,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 1.2689420000242535,
+        "replay_ms": 0.10662700015018345,
+        "total_ms": 1.375569000174437
+      },
+      "warmup": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 18.153423000057956,
+          "replay_ms": 0.2158060001420381,
+          "total_ms": 18.369229000199994,
+          "receipt_bytes": 390,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 6,
+            "entries": 9,
+            "solver_variables": 20,
+            "iterations": 3,
+            "scans": 18,
+            "cuts": 4,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "peak_kib": 24256,
+      "case_fingerprint": "cd31345f6c47a305749c02bd9d98b52f427a0b39c8554cf028f3261d1ecdf893"
+    },
+    "district-eager/w": {
+      "status": "infeasible",
+      "samples": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 3.2080159999168245,
+          "replay_ms": 1.4866070000607579,
+          "total_ms": 4.694622999977582,
+          "receipt_bytes": 3156,
+          "proof_rows": 45,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 10.27042999976402,
+          "replay_ms": 13.282240000080492,
+          "total_ms": 23.55266999984451,
+          "receipt_bytes": 3156,
+          "proof_rows": 45,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 7.1701659999234835,
+          "replay_ms": 1.530372000161151,
+          "total_ms": 8.700538000084634,
+          "receipt_bytes": 3156,
+          "proof_rows": 45,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 2.9724519999945187,
+          "replay_ms": 2.218157999777759,
+          "total_ms": 5.190609999772278,
+          "receipt_bytes": 3156,
+          "proof_rows": 45,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 5.660702000113815,
+          "replay_ms": 1.3641049999932875,
+          "total_ms": 7.024807000107103,
+          "receipt_bytes": 3156,
+          "proof_rows": 45,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 5.660702000113815,
+        "replay_ms": 1.530372000161151,
+        "total_ms": 7.024807000107103
+      },
+      "warmup": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 18.123242999990907,
+          "replay_ms": 1.3991340001666686,
+          "total_ms": 19.522377000157576,
+          "receipt_bytes": 3156,
+          "proof_rows": 45,
+          "stats": {
+            "worlds": 27,
+            "entries": 27,
+            "solver_variables": 27,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        }
+      ],
+      "peak_kib": 24240,
+      "case_fingerprint": "98a937e24ce11dae196e2c2ed4c3c647c7fa02b4f4c3063a931551a6832e4fbf"
+    },
+    "district-eager/w-vacuum": {
+      "status": "feasible",
+      "samples": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 1.4525010001307237,
+          "replay_ms": 0.1519819998065941,
+          "total_ms": 1.6044829999373178,
+          "receipt_bytes": 481,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 256,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 1.1730050000551273,
+          "replay_ms": 0.1382629998261109,
+          "total_ms": 1.3112679998812382,
+          "receipt_bytes": 481,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 256,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 1.7335060001641978,
+          "replay_ms": 0.13736099981542793,
+          "total_ms": 1.8708669999796257,
+          "receipt_bytes": 481,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 256,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 1.3764000000264787,
+          "replay_ms": 0.1418400001966802,
+          "total_ms": 1.5182400002231589,
+          "receipt_bytes": 481,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 256,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 1.0586079997665365,
+          "replay_ms": 0.1363149999633606,
+          "total_ms": 1.1949229997298971,
+          "receipt_bytes": 481,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 256,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 1.3764000000264787,
+        "replay_ms": 0.1382629998261109,
+        "total_ms": 1.5182400002231589
+      },
+      "warmup": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 16.47594400037633,
+          "replay_ms": 0.3260329999648093,
+          "total_ms": 16.80197700034114,
+          "receipt_bytes": 481,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 64,
+            "entries": 48,
+            "solver_variables": 48,
+            "iterations": 1,
+            "scans": 64,
+            "cuts": 256,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "peak_kib": 24000,
+      "case_fingerprint": "88cd22222e58cf0db22f5254b3e38338896a50403b6982cd273b21de823561b1"
+    },
+    "district-eager/square-parity": {
+      "status": "infeasible",
+      "samples": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 971.7138130004059,
+          "replay_ms": 478.9383719999023,
+          "total_ms": 1450.6521850003082,
+          "receipt_bytes": 804361,
+          "proof_rows": 6023,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 32768
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 789.8925869999402,
+          "replay_ms": 520.2958199997738,
+          "total_ms": 1310.188406999714,
+          "receipt_bytes": 804361,
+          "proof_rows": 6023,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 32768
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 878.824321999673,
+          "replay_ms": 640.9011350001492,
+          "total_ms": 1519.7254569998222,
+          "receipt_bytes": 804361,
+          "proof_rows": 6023,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 32768
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 1045.3969130003316,
+          "replay_ms": 579.4962189997932,
+          "total_ms": 1624.8931320001248,
+          "receipt_bytes": 804361,
+          "proof_rows": 6023,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 32768
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 948.2496820000961,
+          "replay_ms": 575.6912729998476,
+          "total_ms": 1523.9409549999436,
+          "receipt_bytes": 804361,
+          "proof_rows": 6023,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 32768
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 948.2496820000961,
+        "replay_ms": 575.6912729998476,
+        "total_ms": 1519.7254569998222
+      },
+      "warmup": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 986.579071000051,
+          "replay_ms": 506.4856549997785,
+          "total_ms": 1493.0647259998295,
+          "receipt_bytes": 804361,
+          "proof_rows": 6023,
+          "stats": {
+            "worlds": 4096,
+            "entries": 256,
+            "solver_variables": 256,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 32768
+          }
+        }
+      ],
+      "peak_kib": 42788,
+      "case_fingerprint": "c375565dba7df48762c4e2894e18ef2063372e128d159d2bf61e16336298b5a7"
+    },
+    "district-eager/three-pairs": {
+      "status": "feasible",
+      "samples": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 2.4566490001234342,
+          "replay_ms": 0.4196389995740901,
+          "total_ms": 2.8762879996975244,
+          "receipt_bytes": 445,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 8,
+            "entries": 12,
+            "solver_variables": 12,
+            "iterations": 1,
+            "scans": 8,
+            "cuts": 448,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 2.1687479998035997,
+          "replay_ms": 0.13758900013272068,
+          "total_ms": 2.3063369999363204,
+          "receipt_bytes": 445,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 8,
+            "entries": 12,
+            "solver_variables": 12,
+            "iterations": 1,
+            "scans": 8,
+            "cuts": 448,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 2.324047000001883,
+          "replay_ms": 0.14245099964682595,
+          "total_ms": 2.466497999648709,
+          "receipt_bytes": 445,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 8,
+            "entries": 12,
+            "solver_variables": 12,
+            "iterations": 1,
+            "scans": 8,
+            "cuts": 448,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 2.1346759999687492,
+          "replay_ms": 0.18028599970421055,
+          "total_ms": 2.31496199967296,
+          "receipt_bytes": 445,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 8,
+            "entries": 12,
+            "solver_variables": 12,
+            "iterations": 1,
+            "scans": 8,
+            "cuts": 448,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 3.145245999803592,
+          "replay_ms": 0.13503399986802833,
+          "total_ms": 3.2802799996716203,
+          "receipt_bytes": 445,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 8,
+            "entries": 12,
+            "solver_variables": 12,
+            "iterations": 1,
+            "scans": 8,
+            "cuts": 448,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 2.324047000001883,
+        "replay_ms": 0.14245099964682595,
+        "total_ms": 2.466497999648709
+      },
+      "warmup": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 12.836766999953397,
+          "replay_ms": 0.20700700042652898,
+          "total_ms": 13.043774000379926,
+          "receipt_bytes": 445,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 8,
+            "entries": 12,
+            "solver_variables": 12,
+            "iterations": 1,
+            "scans": 8,
+            "cuts": 448,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "peak_kib": 24448,
+      "case_fingerprint": "97038415ca997b939b6ef80f8946e3ff15ceb2955a9eff17ee86e7991cbd3488"
+    },
+    "district-eager/uc-trits": {
+      "status": "infeasible",
+      "samples": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 6.306131000201276,
+          "replay_ms": 1.9547129995771684,
+          "total_ms": 8.260843999778444,
+          "receipt_bytes": 3094,
+          "proof_rows": 50,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 5.452682999930403,
+          "replay_ms": 2.0289530002628453,
+          "total_ms": 7.481636000193248,
+          "receipt_bytes": 3094,
+          "proof_rows": 50,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 3.4434070003044326,
+          "replay_ms": 1.870801999757532,
+          "total_ms": 5.314209000061965,
+          "receipt_bytes": 3094,
+          "proof_rows": 50,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 3.3645960002104403,
+          "replay_ms": 2.0044879997840326,
+          "total_ms": 5.369083999994473,
+          "receipt_bytes": 3094,
+          "proof_rows": 50,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        },
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 3.824448000159464,
+          "replay_ms": 5.306507000113925,
+          "total_ms": 9.130955000273389,
+          "receipt_bytes": 3094,
+          "proof_rows": 50,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 3.824448000159464,
+        "replay_ms": 2.0044879997840326,
+        "total_ms": 7.481636000193248
+      },
+      "warmup": [
+        {
+          "status": "infeasible",
+          "compile_ms": null,
+          "solve_ms": 23.16045399993527,
+          "replay_ms": 3.2101589999911084,
+          "total_ms": 26.37061299992638,
+          "receipt_bytes": 3094,
+          "proof_rows": 50,
+          "stats": {
+            "worlds": 9,
+            "entries": 21,
+            "solver_variables": 33,
+            "iterations": 1,
+            "scans": 0,
+            "cuts": 135
+          }
+        }
+      ],
+      "peak_kib": 24324,
+      "case_fingerprint": "36e819a644263148a1033bffe60033d8fb27421eae6e28a880fd54a616f8e30d"
+    },
+    "district-eager/mixed-arrow": {
+      "status": "feasible",
+      "samples": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.6008140003359586,
+          "replay_ms": 0.09951399988494813,
+          "total_ms": 0.7003280002209067,
+          "receipt_bytes": 391,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 6,
+            "entries": 9,
+            "solver_variables": 20,
+            "iterations": 1,
+            "scans": 6,
+            "cuts": 54,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.6098610001572524,
+          "replay_ms": 0.10314200017091935,
+          "total_ms": 0.7130030003281718,
+          "receipt_bytes": 391,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 6,
+            "entries": 9,
+            "solver_variables": 20,
+            "iterations": 1,
+            "scans": 6,
+            "cuts": 54,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.5954039997959626,
+          "replay_ms": 0.13533700030166074,
+          "total_ms": 0.7307410000976233,
+          "receipt_bytes": 391,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 6,
+            "entries": 9,
+            "solver_variables": 20,
+            "iterations": 1,
+            "scans": 6,
+            "cuts": 54,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.6787829997847439,
+          "replay_ms": 0.09874100032902788,
+          "total_ms": 0.7775240001137718,
+          "receipt_bytes": 391,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 6,
+            "entries": 9,
+            "solver_variables": 20,
+            "iterations": 1,
+            "scans": 6,
+            "cuts": 54,
+            "scan_backend": "python"
+          }
+        },
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 0.4901620000055118,
+          "replay_ms": 0.0805599997875106,
+          "total_ms": 0.5707219997930224,
+          "receipt_bytes": 391,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 6,
+            "entries": 9,
+            "solver_variables": 20,
+            "iterations": 1,
+            "scans": 6,
+            "cuts": 54,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "median": {
+        "solve_ms": 0.6008140003359586,
+        "replay_ms": 0.09951399988494813,
+        "total_ms": 0.7130030003281718
+      },
+      "warmup": [
+        {
+          "status": "feasible",
+          "compile_ms": null,
+          "solve_ms": 17.56259300009333,
+          "replay_ms": 0.13855399993190076,
+          "total_ms": 17.70114700002523,
+          "receipt_bytes": 391,
+          "proof_rows": 0,
+          "stats": {
+            "worlds": 6,
+            "entries": 9,
+            "solver_variables": 20,
+            "iterations": 1,
+            "scans": 6,
+            "cuts": 54,
+            "scan_backend": "python"
+          }
+        }
+      ],
+      "peak_kib": 24196,
+      "case_fingerprint": "cd31345f6c47a305749c02bd9d98b52f427a0b39c8554cf028f3261d1ecdf893"
+    }
+  }
+}
