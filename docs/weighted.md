@@ -1,6 +1,6 @@
 # Weighted full-anchor witnesses
 
-A Fraser obstruction identifies complete supported outcomes that cannot occur on different diagonal runs without a forbidden outcome on some recombination. The weighted program chooses how much to charge for each forbidden outcome and off-diagonal label pattern. It works with the observed arrows, independent sources, and named finite alphabets in the [case format](format.md).
+A Fraser obstruction identifies complete supported outcomes that cannot occur on different diagonal runs without a forbidden outcome on some recombination. The weighted program chooses how much to charge for each forbidden outcome and off-diagonal label pattern. It works with the observed arrows, independent sources, and finite integer outcome alphabets in the [case format](format.md).
 
 ## Build a witness
 
@@ -34,7 +34,7 @@ print(evaluate_inequality(case, certificate["inequality"], noisy_support(case, "
 Path("triangle-w-weighted-proof.json").write_text(json.dumps(certificate, indent=2) + "\n")
 ~~~
 
-By default, all support events serve as anchors. Pass `anchors=` with a list of distinct encoded events to fix a subset. The routine orders the list canonically and leaves every event in the original support allowed on recombinations. It does not search subsets. To obtain a smaller refuting subset first, use a checked [anchor-cover](../classical_supports/anchors.py) result and take its refutation's `required` events. A reported `unknown` includes a reason, such as a resource cap or a table that realizes the selected anchors and avoids every forbidden outcome.
+By default, all support events serve as anchors. Pass `anchors=` with a list of distinct encoded events to fix a subset. The routine orders the list canonically and leaves every event in the original support allowed on recombinations. To find a smaller refuting subset, run the [anchor search](../classical_supports/anchors.py) and pass its refutation's `required` events. Pass `forbidden=` with distinct full outcomes outside the support to restrict the charged rows. A reported `unknown` may carry an `avoiding_table` that realizes the selected anchors and avoids all selected forbidden occurrences. The helper `verify_weighted_avoidance` checks that table independently.
 
 ## Count occurrences and optimize the budget
 
@@ -62,10 +62,14 @@ With uniform W mixed with a fraction $\epsilon$ of uniform noise on eight outcom
 
 ## Replay and limits
 
-A weighted certificate records the positive charges, the guaranteed charge $\rho$, the case fingerprint, the anchors, and the normalized observable inequality. Replay rebuilds the response table space, recomputes the occurrence fractions, and checks the guaranteed charge with integer arithmetic after clearing denominators. It reconstructs the observable inequality from those charges.
+A weighted certificate records the positive charges, the guaranteed charge $\rho$, the case fingerprint, the anchors, and the normalized observable inequality. Replay reconstructs the observable inequality from those charges and checks the guaranteed charge with exact integer arithmetic. Older version-1 enumeration receipts remain replayable.
 
 An optimum additionally has a rational probability mixture of anchored tables for which every row mean is at most $\rho$. Any admissible charge vector has mean charge at most $\rho$ on this mixture, so its minimum over tables is also at most $\rho$. Replay recomputes each mixture table and checks this separate bound. A table is encoded by its mixed-radix index in the free response slots after fixing the diagonals.
 
-SciPy proposes charges and table weights by solving on a subset of table-count profiles, then adding profiles that cost less than the proposed floor. The final rational charges are checked against every table, retaining a valid positive floor even if the proposed optimum cannot be recovered. The result carries `optimal: false` in that case. Without SciPy, discovery uses equal charge per indexed forbidden occurrence and checks its floor exactly. NumPy speeds up counting and exact integer verification when available. The scalar path uses the same graph response evaluator and mixed-radix order. Replay does not require SciPy.
+SciPy proposes charges and table weights by solving on a subset of table-count profiles, then adding profiles that cost less than the proposed floor. Without SciPy, discovery checks an equal charge for each indexed forbidden occurrence. A positive floor with an unavailable exact upper certificate is returned with `optimal: false`.
 
-The Python API has limits for `max_tables`, `max_worlds`, `max_entries`, `max_rows`, and `max_matrix_entries`. The last limit caps the number of table–row cells before profiles with identical counts are merged. The default table limit of 262,144 includes the W example. The implementation also caps observed outcomes and response evaluations. An optional `time_limit` in seconds limits search and replay at their checkpoints. If optimization hits a limit after proving a positive equal-cost floor, discovery can return that checked witness.
+- The default `backend="enumerate"` checks every anchored table. NumPy accelerates batching when available. `max_tables` and `max_matrix_entries` cap that enumeration. The default table limit of 262,144 includes the W example.
+- `backend="sat"` searches for a table whose exact charge falls strictly below the proposed guarantee. PySAT solves a Boolean circuit for that integer threshold. A refutation in reverse unit propagation (RUP) establishes that no such table exists. Replay reconstructs the circuit and checks the proof with the standard library. Set `max_iterations`, `max_clauses`, and `max_proof_literals` to bound this backend.
+- `backend="auto"` uses enumeration within its limits and otherwise tries the SAT backend.
+
+Both paths enforce `max_worlds`, `max_entries`, and `max_rows`. The optional `time_limit` gives a wall-time budget in seconds, checked during search and replay. A previously verified witness remains available if coefficient optimization reaches a limit.

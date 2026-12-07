@@ -10,7 +10,8 @@ from unittest.mock import patch
 from classical_supports.model import Case
 from classical_supports.probability import evaluate_inequality, named_inequality, noisy_support
 from classical_supports.weighted import (
-    _Tables, _anchors, _config, _numpy, discover_weighted_cover, verify_weighted_cover,
+    _Tables, _anchors, _config, _numpy, discover_weighted_cover, verify_weighted_avoidance,
+    verify_weighted_cover, weighted_tables,
 )
 
 
@@ -33,7 +34,7 @@ class WeightedTest(unittest.TestCase):
             self.assertTrue(verify_weighted_cover(case, cert))
         self.assertEqual(
             named_inequality(case, cert["inequality"])["lhs"][0]["factors"],
-            [{"A": "red", "B": "no"}, {"A": "blue", "B": "yes"}],
+            [{"A": 0, "B": 0}, {"A": 2, "B": 1}],
         )
         self.assertEqual(
             evaluate_inequality(case, cert["inequality"], noisy_support(case, 0)),
@@ -128,6 +129,87 @@ class WeightedTest(unittest.TestCase):
         self.assertEqual((timed["status"], timed["reason"]), ("unknown", "time limit"))
         with self.assertRaisesRegex(ValueError, "distinct"):
             discover_weighted_cover(w, anchors=(w.events[0],) * 2)
+
+    def test_legacy_receipt_replay(self):
+        case = example("independent-bits")
+        cert = discover_weighted_cover(case)
+        cert["version"] = 1
+        cert["case_fingerprint"] = case._legacy_fingerprint()
+        del cert["backend"], cert["forbidden"]
+        self.assertTrue(verify_weighted_cover(case, cert))
+
+    def test_zero_rows_have_an_exact_avoiding_table(self):
+        for case, forbidden in (
+            (Case.from_graph(("A",), events=((0,),)), None),
+            (Case.from_graph(("A", "B"), sources={"H": ("A", "B")},
+                             events=((0, 0), (1, 1))), None),
+            (example("independent-bits"), []),
+        ):
+            for backend in ("enumerate", "sat"):
+                with self.subTest(events=case.events, forbidden=forbidden, backend=backend):
+                    result = discover_weighted_cover(case, forbidden=forbidden, backend=backend)
+                    self.assertEqual(result["status"], "unknown")
+                    self.assertTrue(verify_weighted_avoidance(case, result))
+                    self.assertEqual(weighted_tables(case, result)[0][1], 1)
+                    result["avoiding_table"] = False
+                    self.assertFalse(verify_weighted_avoidance(case, result))
+
+    def test_explicit_forbidden_subset_and_sat_proof_limits(self):
+        case = example("independent-bits")
+        choices = [(0, 1)]
+        sat = discover_weighted_cover(case, backend="sat", forbidden=choices)
+        enumeration = discover_weighted_cover(case, forbidden=choices)
+        self.assertEqual(sat["forbidden"], [[0, 1]])
+        self.assertEqual(sat["rho"], enumeration["rho"])
+        self.assertTrue(verify_weighted_cover(case, sat))
+        self.assertTrue(all(row["event"] == [0, 1] for row in sat["charges"]))
+        with self.assertRaisesRegex(ValueError, "outside the support"):
+            discover_weighted_cover(case, backend="sat", forbidden=[case.events[0]])
+        damaged = deepcopy(sat)
+        damaged["rup"].pop()
+        self.assertFalse(verify_weighted_cover(case, damaged))
+        budget = discover_weighted_cover(case, backend="sat", max_clauses=1)
+        self.assertEqual(budget["status"], "unknown")
+        self.assertIn("clause limit", budget["reason"])
+        near = discover_weighted_cover(example("triangle-w"), backend="sat", forbidden=[(0, 0, 0)])
+        self.assertTrue(verify_weighted_avoidance(example("triangle-w"), near))
+
+    def test_sat_challenge_agrees_with_every_small_directed_table(self):
+        from pysat.solvers import Glucose4
+
+        from classical_supports._weighted_sat import challenge
+
+        case = example("instrumental")
+        scope = _config({"max_tables": 500, "max_worlds": 20, "max_entries": 30,
+                         "max_rows": 100, "max_matrix_entries": 10_000})
+        model = _Tables(case, case.events, scope, None)
+        costs = tuple(1 + j*j for j in range(len(model.rows)))
+        charges = tuple(Fraction(cost, sum(costs)) for cost in costs)
+        scores = [sum(Fraction(hit, n) * c for hit, n, c in
+                      zip(model.counts(i), model.multiplicity, charges, strict=True))
+                  for i in range(model.table_count)]
+        rho = (min(scores) + max(scores)) / 2
+        self.assertLess(min(scores), max(scores))
+        clauses, _ = challenge(model, charges, rho, None, 20_000)
+        with Glucose4(bootstrap_with=clauses) as solver:
+            for i, score in enumerate(scores):
+                literals = []
+                for node, values in enumerate(model.decode(i)):
+                    width = model.grid.widths[node]
+                    for slot, value in enumerate(values):
+                        first = model.grid.bases[node] + width * slot
+                        literals.extend(first + j if value & (1 << j) else -(first + j) for j in range(width))
+                self.assertEqual(solver.solve(assumptions=literals), score < rho)
+
+    @unittest.skipIf(find_spec("scipy") is None, "SciPy is optional")
+    def test_sat_fallback_keeps_w_optimum_beyond_table_limit(self):
+        case = example("triangle-w")
+        cert = discover_weighted_cover(case, backend="auto", max_tables=10)
+        self.assertEqual(cert["backend"], "sat")
+        self.assertEqual(cert["rho"], "2/57")
+        self.assertTrue(cert["optimal"])
+        self.assertTrue(verify_weighted_cover(case, cert))
+        self.assertTrue(weighted_tables(case, cert))
 
 
 if __name__ == "__main__":

@@ -86,3 +86,29 @@ class RupChecker:
     def split_variable(self, clause):
         """Return zero for conflict, -1 for a full model, else a free variable."""
         return self._probe(clause, True)
+
+
+def split_proof(clauses, variables, maximum, *, check, limit_error):
+    """Derive a RUP contradiction by complete branching over a finite CNF."""
+    checker = RupChecker(variables)
+    for clause in clauses:
+        check()
+        checker.add(clause)
+    pending = [[]]
+    proof = []
+    while pending:
+        check()
+        clause = pending[-1]
+        variable = checker.split_variable(clause)
+        if variable == -1:
+            raise RuntimeError("proof reconstruction found a satisfying assignment")
+        if variable == 0:
+            maximum -= len(clause) + 1
+            if maximum < 0:
+                raise limit_error()
+            checker.add(clause)
+            proof.append(pending.pop())
+        else:
+            # Refuting both children makes their parent a RUP consequence.
+            pending.extend((clause + [variable], clause + [-variable]))
+    return proof

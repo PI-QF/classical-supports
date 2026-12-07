@@ -5,7 +5,7 @@ import unittest
 
 from classical_supports._decision_grid import Grid
 from classical_supports.model import Case
-from classical_supports.decision import decide, verify_decision
+from classical_supports.decision import decide, is_compatible, verify_decision
 
 
 def case_with_events(names, cards, parents, sources, events, *, declaration=None, order=None):
@@ -72,6 +72,7 @@ class DifferentialSupportTests(unittest.TestCase):
                 receipt = decide(case, mode=mode, strategy=strategy)
                 self.assertEqual(receipt["status"], "compatible" if compatible else "incompatible")
                 self.assertTrue(verify_decision(case, receipt))
+                self.assertIs(is_compatible(case, mode=mode, strategy=strategy), compatible)
 
     def test_unequal_independent_outputs_all_supports(self):
         events = list(product(range(2), range(3)))

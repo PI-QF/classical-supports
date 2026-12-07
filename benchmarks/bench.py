@@ -39,17 +39,11 @@ CASE_NAMES = ("w", "w-vacuum", "square-parity", "three-pairs", "uc-trits", "mixe
 def inputs() -> dict[str, tuple[Case, bool]]:
     def case(cards, edges, events, arrows=()):
         names = "ABCDEF"[:len(cards)]
-        observed = [
-            {"id": name, "outcomes": list(map(str, range(cards[i]))),
-             "parents": [names[parent] for parent, child in arrows if child == i]}
-            for i, name in enumerate(names)
-        ]
-        sources = [{"id": f"s{i}", "children": [names[j] for j in children]}
-                   for i, children in enumerate(edges)]
-        return Case.from_dict({
-            "version": 1, "graph": {"observed": observed, "sources": sources},
-            "support": {"order": list(names), "events": [list(map(str, row)) for row in events]},
-        })
+        return Case.from_graph(
+            list(names), events=events, cardinalities=cards,
+            arrows=[(names[a], names[b]) for a, b in arrows],
+            sources={f"s{i}": [names[j] for j in children] for i, children in enumerate(edges)},
+        )
 
     triangle = ((0, 1), (1, 2), (0, 2))
     w = ((0, 0, 1), (0, 1, 0), (1, 0, 0))

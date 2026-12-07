@@ -65,13 +65,8 @@ def test_independent_sources_can_be_read_as_one_observed_joint():
     assert verify_cover(case, receipt)
 
 
-def test_nonbinary_old_names_and_projection():
-    d = load('independent-bits').to_dict()
-    names = ['red', 'ivory', 'blue']
-    for vertex in d['graph']['observed']:
-        vertex['outcomes'] = names
-    d['support']['events'] = [[name, name] for name in names]
-    c = Case.from_dict(d)
+def test_nonbinary_integer_outcomes_and_projection():
+    c = Case.from_graph(["A", "B"], events=[(0, 0), (1, 1), (2, 2)])
     witness = discover_cover(c)
     assert verify_cover(c, witness)
     assert witness['status'] == 'witness'

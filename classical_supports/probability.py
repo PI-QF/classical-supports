@@ -69,10 +69,10 @@ def evaluate_inequality(case, inequality, target):
 
 
 def named_inequality(case, inequality):
-    """Replace numeric variable and outcome codes with their original names."""
+    """Name each variable and preserve the integer outcome in every factor."""
     return {
         side: [{"coefficient": c, "factors": [
-            {case.variables[v]: case.alphabets[v][a] for v, a in factor}
+            {case.variables[v]: a for v, a in factor}
             for factor in factors
         ]} for c, factors in inequality[side]]
         for side in ("lhs", "rhs")

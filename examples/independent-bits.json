@@ -1,21 +1,13 @@
 {
-  "version": 1,
+  "version": 2,
   "graph": {
     "observed": [
       {
         "id": "A",
-        "outcomes": [
-          "0",
-          "1"
-        ],
         "parents": []
       },
       {
         "id": "B",
-        "outcomes": [
-          "0",
-          "1"
-        ],
         "parents": []
       }
     ],
@@ -28,12 +20,12 @@
     ],
     "events": [
       [
-        "0",
-        "0"
+        0,
+        0
       ],
       [
-        "1",
-        "1"
+        1,
+        1
       ]
     ]
   }

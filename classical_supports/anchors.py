@@ -96,7 +96,7 @@ def discover_anchor_cover(case, *, max_anchors=None, max_queries=256, timeout=No
 def verify_anchor_cover(case, cert, **replay_limits):
     if type(cert) is not dict or cert.get("kind") != "anchor-cover" or cert.get("status") != "witness":
         return False
-    if type(cert.get("version")) is not int or cert["version"] != 1 or cert.get("case_fingerprint") != case.fingerprint:
+    if type(cert.get("version")) is not int or cert["version"] != 1 or not case.matches_fingerprint(cert.get("case_fingerprint")):
         return False
     decision = cert.get("refutation")
     if not _is_refutation(case, decision, replay_limits):

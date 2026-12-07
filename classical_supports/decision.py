@@ -7,11 +7,20 @@ from time import monotonic
 
 from ._decision_fibers import FiberBudget, FiberSystem
 from ._decision_grid import Grid
-from ._decision_rup import RupChecker
+from ._decision_rup import RupChecker, split_proof
 from ._scan import scan_worlds
+from . import _sparse
 
 
 FORMAT = "classical-supports/decision-v1"
+
+
+class DecisionInconclusive(RuntimeError):
+    """The decision-only search hit a resource limit before producing a verdict."""
+
+    def __init__(self, reason):
+        self.reason = reason
+        super().__init__(reason)
 
 
 class _Limit(Exception):
@@ -81,30 +90,11 @@ def _check_refutation(grid, cuts, proof, deadline=None):
 
 def _split_proof(grid, cuts, deadline, remaining):
     """Make a RUP proof by exhaustive splitting if the native trace is not RUP."""
-    checker = RupChecker(grid.nvars)
-    for clause in grid.axioms():
-        _tick(deadline)
-        checker.add(clause)
-    for world, event in cuts:
-        checker.add(grid.cut(world, event))
-    pending = [[]]
-    proof = []
-    while pending:
-        _tick(deadline)
-        clause = pending[-1]
-        variable = checker.split_variable(clause)
-        if variable == -1:
-            raise RuntimeError("proof reconstruction found a satisfying assignment")
-        if variable == 0:
-            remaining -= len(clause) + 1
-            if remaining < 0:
-                raise _Limit("proof literal limit")
-            checker.add(clause)
-            proof.append(pending.pop())
-        else:
-            # The two child clauses together force the parent by unit propagation.
-            pending.extend((clause + [variable], clause + [-variable]))
-    return proof
+    from itertools import chain
+
+    clauses = chain(grid.axioms(), (grid.cut(world, event) for world, event in cuts))
+    return split_proof(clauses, grid.nvars, remaining, check=lambda: _tick(deadline),
+                       limit_error=lambda: _Limit("proof literal limit"))
 
 
 def _refutation(grid, cuts, deadline, limit):
@@ -188,13 +178,44 @@ def _minimize_cuts(grid, cuts, deadline):
 def decide(case, *, mode="district", strategy="lazy", required=None, minimize_cuts=False, max_worlds=1_000_000,
            max_entries=1_000_000, max_iterations=10_000, max_cuts=100_000,
            max_proof_literals=20_000_000,
-           batch_size=32, timeout=None, scan_backend="auto"):
+           batch_size=32, timeout=None, scan_backend="auto", storage="auto"):
     """Return a JSON-compatible result for a validated, input-free Case.
 
     Lazy search scans a candidate model's finite product and learns at most
     batch_size forbidden occurrences per iteration. Eager search compiles all
     forbidden occurrences first. Limits give an explicit unknown result.
     """
+    return _search(case, certificate=True, mode=mode, strategy=strategy, required=required,
+                   minimize_cuts=minimize_cuts, max_worlds=max_worlds, max_entries=max_entries,
+                   max_iterations=max_iterations, max_cuts=max_cuts, max_proof_literals=max_proof_literals,
+                   batch_size=batch_size, timeout=timeout, scan_backend=scan_backend, storage=storage,
+                   solver_name="g4", solver_options=None)
+
+
+def is_compatible(case, *, mode="district", strategy="lazy", required=None, max_worlds=1_000_000,
+                  max_entries=1_000_000, max_iterations=10_000, max_cuts=100_000,
+                  batch_size=32, timeout=None, scan_backend="auto", storage="auto",
+                  solver_name="g4", solver_options=None) -> bool:
+    """Decide support compatibility without producing a replayable receipt.
+
+    With an explicit required subset, True means it can be realized while
+    avoiding every outcome outside case.events. Resource exhaustion raises
+    DecisionInconclusive. Use decide() when independent replay is needed.
+    """
+    return _search(case, certificate=False, mode=mode, strategy=strategy, required=required,
+                   minimize_cuts=False, max_worlds=max_worlds, max_entries=max_entries,
+                   max_iterations=max_iterations, max_cuts=max_cuts, max_proof_literals=0,
+                   batch_size=batch_size, timeout=timeout, scan_backend=scan_backend, storage=storage,
+                   solver_name=solver_name, solver_options=solver_options)
+
+
+def _search(case, *, certificate, mode, strategy, required, minimize_cuts, max_worlds,
+            max_entries, max_iterations, max_cuts, max_proof_literals, batch_size,
+            timeout, scan_backend, storage, solver_name, solver_options):
+    if storage not in ("dense", "sparse", "auto"):
+        raise ValueError("expected auto/dense/sparse storage")
+    if storage == "sparse" and strategy == "blockers":
+        raise ValueError("district blockers use dense response indexing")
     if scan_backend not in ("auto", "python", "numba"):
         raise ValueError("expected auto/python/numba scan backend")
     if mode == "uncompressed":
@@ -215,22 +236,40 @@ def decide(case, *, mode="district", strategy="lazy", required=None, minimize_cu
     grid = Grid(case, mode, requirements)
     stats = dict(worlds=grid.world_count, entries=sum(grid.entries), solver_variables=grid.nvars,
                  iterations=0, scans=0, cuts=0)
-    common = dict(format=FORMAT, fingerprint=case.fingerprint, mode=mode, strategy=strategy,
-                  source_cards=list(grid.source_cards), anchors=grid.anchors, stats=stats)
-    if requirements != case.events:
-        common["required"] = [list(row) for row in requirements]
+    common = {}
+    if certificate:
+        common = dict(format=FORMAT, fingerprint=case.fingerprint, mode=mode, strategy=strategy,
+                      source_cards=list(grid.source_cards), anchors=grid.anchors, stats=stats)
+        if requirements != case.events:
+            common["required"] = [list(row) for row in requirements]
     try:
         _tick(deadline)
         if strategy != "blockers" and grid.world_count > max_worlds:
             raise _Limit("world limit")
-        if sum(grid.entries) > max_entries or grid.nvars >= 2**31-1:
+        slots = sum(grid.entries)
+        sparse = storage == "sparse" or (storage == "auto" and strategy != "blockers" and (
+            slots > max_entries or grid.nvars >= 2**31-1 or
+            slots > max(4096, 8 * grid.world_count * len(grid.entries))))
+        if not sparse and (slots > max_entries or grid.nvars >= 2**31-1):
             raise _Limit("response-entry or SAT variable limit")
+        if sparse:
+            common["storage"] = _sparse.TAG
+            stats["storage"] = "sparse"
         if not requirements:
+            if not certificate:
+                return True
             event = case.events[0]  # Case guarantees at least one allowed event.
+            if sparse:
+                world = [0] * len(grid.source_cards)
+                responses = [[v, _sparse.context(grid, v, world, event), x]
+                             for v, x in enumerate(event) if x]
+                if len(responses) > max_entries:
+                    raise _Limit("response-entry limit")
+                return dict(common, status="requirements-satisfied", responses=responses)
             tables = [[event[v]] * count for v, count in enumerate(grid.entries)]
             return dict(common, status="requirements-satisfied", tables=tables)
-        from pysat.solvers import Glucose4
-        formula = grid
+        from pysat.solvers import Solver
+        formula = _sparse.SparseFormula(grid, max_entries) if sparse else grid
         if strategy == "blockers":
             if minimize_cuts:
                 raise ValueError("cut minimization requires indexed-world cuts")
@@ -238,17 +277,29 @@ def decide(case, *, mode="district", strategy="lazy", required=None, minimize_cu
             common["basis"] = "district-fibers"
             stats["solver_variables"] = formula.nvars
             stats["fiber_clauses"] = formula.size
-        with Glucose4() as engine:
+        if sparse:
+            stats["allocated_entries"] = len(formula.contexts)
+            stats["solver_variables"] = formula.nvars
+        with Solver(name=solver_name, **(solver_options or {})) as engine:
             for clause in formula.axioms():
                 _tick(deadline)
                 engine.add_clause(clause)
             cuts = []
 
             def add_cut(world, event):
-                if len(cuts) >= max_cuts:
+                if stats["cuts"] >= max_cuts:
                     raise _Limit("cut limit")
-                engine.add_clause(grid.cut(world, event))
-                cuts.append([list(world), list(event)])
+                if sparse:
+                    start = len(formula.base)
+                    cut = formula.cut(world, event)
+                    engine.append_formula(formula.base[start:])
+                    stats["allocated_entries"] = len(formula.contexts)
+                    stats["solver_variables"] = formula.nvars
+                else:
+                    cut = grid.cut(world, event)
+                engine.add_clause(cut)
+                if certificate:
+                    cuts.append([list(world), list(event)])
                 stats["cuts"] += 1
 
             if strategy == "eager":
@@ -265,35 +316,59 @@ def decide(case, *, mode="district", strategy="lazy", required=None, minimize_cu
             while stats["iterations"] < max_iterations:
                 stats["iterations"] += 1
                 if not _solve(engine, deadline):
+                    if not certificate:
+                        return False
                     if minimize_cuts:
-                        cuts = _minimize_cuts(grid, cuts, deadline)
+                        cuts = _minimize_cuts(formula, cuts, deadline)
                         stats["retained_cuts"] = len(cuts)
+                        if sparse:
+                            # Removing cuts can change first-visit IDs. Prove the
+                            # exact numbering the recipient will reconstruct.
+                            formula = _sparse.SparseFormula(grid, max_entries)
+                            for world, event in cuts:
+                                _tick(deadline)
+                                formula.cut(world, event)
                     proof = _refutation(formula, cuts, deadline, max_proof_literals)
                     if strategy == "blockers":
                         return dict(common, status="incompatible", proof=proof)
                     return dict(common, status="incompatible", cuts=cuts, proof=proof)
-                tables = grid.decode(engine.get_model() or [])
-                before = len(cuts)
+                # Eager and blocker formulas encode the full allowed-support
+                # condition. Their SAT verdict already proves existence.
+                if not certificate and strategy != "lazy":
+                    return True
+                evaluator = formula if sparse else grid
+                tables = evaluator.decode(engine.get_model() or [])
+                before = stats["cuts"]
                 if strategy == "blockers":
                     if not formula.validates(tables, lambda: _tick(deadline)):
                         raise RuntimeError("district formula admitted a forbidden combination")
                 else:
-                    bad, checked, used = scan_worlds(grid, tables, batch_size=batch_size,
-                                                     deadline=deadline, backend=scan_backend)
+                    if sparse:
+                        bad, checked, used = formula.scan(tables, batch_size, lambda: _tick(deadline))
+                    else:
+                        bad, checked, used = scan_worlds(grid, tables, batch_size=batch_size,
+                                                         deadline=deadline, backend=scan_backend)
                     stats["scans"] += checked
                     stats["scan_backend"] = used
                     if bad and strategy == "eager":
                         raise RuntimeError("eager formula admitted a forbidden outcome")
                     for world, event in bad:
                         add_cut(world, event)
-                if len(cuts) == before:
-                    if not all(grid.evaluate(tables, w) == tuple(e)
+                if stats["cuts"] == before:
+                    if not all(evaluator.evaluate(tables, w) == tuple(e)
                                for w, e in zip(grid.anchors, requirements)):
                         raise RuntimeError("candidate failed its anchor check")
+                    if not certificate:
+                        return True
                     status = "compatible" if requirements == case.events else "requirements-satisfied"
+                    if sparse:
+                        responses = [[v, slot, value] for (v, slot), value in sorted(tables.items())]
+                        return dict(common, status=status, responses=responses)
                     return dict(common, status=status, tables=tables)
             raise _Limit("iteration limit")
-    except (_Limit, FiberBudget, TimeoutError) as exc:
+    except (_Limit, FiberBudget, _sparse.SparseLimit, TimeoutError) as exc:
+        if not certificate:
+            raise DecisionInconclusive(str(exc)) from exc
         return dict(common, status="unknown", reason=str(exc))
 
 
@@ -302,7 +377,7 @@ def verify_decision(case, certificate, *, max_worlds=1_000_000, max_entries=1_00
     """Replay a conclusive result using Python only. Reject unknown and malformed evidence."""
     if type(certificate) is not dict or certificate.get("format") != FORMAT:
         return False
-    if certificate.get("fingerprint") != case.fingerprint:
+    if not case.matches_fingerprint(certificate.get("fingerprint")):
         return False
     mode = certificate.get("mode")
     status = certificate.get("status")
@@ -328,8 +403,11 @@ def verify_decision(case, certificate, *, max_worlds=1_000_000, max_entries=1_00
     fibers = certificate.get("basis") == "district-fibers"
     if "basis" in certificate and not fibers:
         return False
+    sparse = certificate.get("storage") == _sparse.TAG
+    if ("storage" in certificate and not sparse) or (sparse and fibers):
+        return False
     if (not fibers and grid.world_count > max_worlds or
-            sum(grid.entries) > max_entries or grid.nvars >= 2**31-1):
+            not sparse and (sum(grid.entries) > max_entries or grid.nvars >= 2**31-1)):
         return False
     cards = certificate.get("source_cards")
     anchors = certificate.get("anchors")
@@ -350,9 +428,29 @@ def verify_decision(case, certificate, *, max_worlds=1_000_000, max_entries=1_00
         cuts, proof = ([] if fibers else certificate.get("cuts")), certificate.get("proof")
         if type(cuts) is not list or type(proof) is not list or any(type(c) is not list for c in proof):
             return False
-        if sum(len(c)+1 for c in proof) + len(cuts)*(sum(grid.widths)+1) > max_proof_literals:
+        cut_width = sum(c > 1 for c in case.cards) if sparse else sum(grid.widths)
+        if sum(len(c)+1 for c in proof) + len(cuts)*(cut_width+1) > max_proof_literals:
             return False
+        if sparse:
+            try:
+                formula = _sparse.SparseFormula(grid, max_entries)
+                for pair in cuts:
+                    if type(pair) is not list or len(pair) != 2:
+                        return False
+                    world, event = pair
+                    if (not _bounded_vector(world, grid.source_cards) or
+                            not _bounded_vector(event, case.cards) or tuple(event) in grid.support):
+                        return False
+                    formula.cut(world, event)
+            except _sparse.SparseLimit:
+                return False
         return _check_refutation(formula, cuts, proof)
+    if sparse:
+        table = _sparse.parse_model(grid, certificate.get("responses"), max_entries)
+        if table is None or "tables" in certificate:
+            return False
+        return (all(_sparse.evaluate(grid, table, w) == tuple(e) for w, e in zip(anchors, requirements))
+                and all(_sparse.evaluate(grid, table, w) in grid.support for w in grid.worlds()))
     tables = certificate.get("tables")
     if type(tables) is not list or len(tables) != len(grid.entries):
         return False

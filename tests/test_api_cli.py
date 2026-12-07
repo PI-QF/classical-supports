@@ -90,7 +90,7 @@ def test_cli_w_and_file_roundtrip(tmp_path):
     assert "duplicate JSON key" in cli("verify", casefile, path, status=2)
 
 
-@pytest.mark.parametrize("command", ["anchors", "weighted", "orbit"])
+@pytest.mark.parametrize("command", ["anchors", "weighted"])
 def test_other_cli_witness_kinds(tmp_path, command):
     path = tmp_path / f"{command}.json"
     casefile = EXAMPLES / "independent-bits.json"
@@ -112,3 +112,34 @@ def test_weighted_replay_rejects_noncanonical_prices():
     proof = discover_weighted_cover(graph)
     for malformed in ["1e999999999", "1/0", "0/0"]:
         assert not verify(graph, dict(proof, rho=malformed))
+
+
+def test_fast_cli_reports_only_conclusive_verdicts_or_unknown():
+    path = EXAMPLES / "triangle-w.json"
+    assert cli("decide", path, "--fast") == {"status": "incompatible"}
+    assert cli("decide", EXAMPLES / "triangle-w-vacuum.json", "--fast") == {"status": "compatible"}
+    assert cli("decide", path, "--fast", "--max-iterations", "0", status=3)["status"] == "unknown"
+    assert "--fast is incompatible" in cli("decide", path, "--fast", "--minimize-cuts", status=2)
+
+
+def test_catalogue_full_orbit_and_beyond_dsep():
+    graph = EXAMPLES / "independent-bits.json"
+    def listing(*options):
+        result = cli("catalogue", graph, "--events", "2", *options)
+        assert result["status"] == "complete" and not result["unresolved"]
+        return [item["events"] for item in result["infeasible"]]
+    assert listing("--symmetry", "none") == [[[0, 0], [1, 1]], [[0, 1], [1, 0]]]
+    assert listing("--symmetry", "graph") == [[[0, 0], [1, 1]]]
+    assert listing("--beyond", "dsep") == []
+    assert listing("--beyond", "esep") == []
+    result = cli("catalogue", graph, "--events", "2", "--symmetry", "none", "--max-candidates", "1", status=3)
+    assert result["status"] == "unknown" and result["reason"]
+
+
+def test_catalogue_all_sizes_reports_each_exclusion_size():
+    graph = EXAMPLES / "independent-bits.json"
+    full = cli("catalogue", graph, "--all-sizes")
+    assert full["sizes"] == [1, 4] and full["status"] == "complete"
+    assert [s["size"] for s in full["infeasible"]] == [2, 3]
+    prefix = cli("catalogue", graph, "--up-to", "2")
+    assert prefix["infeasible"] == full["infeasible"][:1]

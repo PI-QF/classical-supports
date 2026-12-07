@@ -56,7 +56,7 @@ class DecisionTests(unittest.TestCase):
         # Independent supports require their Cartesian closure. Two diagonal
         # anchors already force the missing cross event; a third is superfluous.
         data = example("independent-bits").to_dict()
-        data["support"]["events"].append(["0", "1"])
+        data["support"]["events"].append([0, 1])
         case = Case.from_dict(data)
         cert = decide(case, mode="fraser", required=((0, 0), (1, 1)),
                       strategy="eager", minimize_cuts=True)

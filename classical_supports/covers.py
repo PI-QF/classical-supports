@@ -71,7 +71,7 @@ def _tree(layout, sites, fixed, rows):
     del fixed[site]
     return {'site': encode_site(site), 'variable': layout.case.variables[site[0]],
             'draws': [[layout.case.sources[i], j] for i, j in sorted(layout.draws(site))],
-            'outcomes': list(layout.case.alphabets[site[0]]), 'children': children}
+            'outcomes': list(range(layout.case.cards[site[0]])), 'children': children}
 
 
 def discover_cover(case, *, target=None, search='first', max_anchors=3, max_root_literals=3, max_roots=90,
@@ -159,7 +159,7 @@ def verify_cover(case, certificate):
 def _verify(case, c):
     if (not isinstance(c, dict) or c.get('kind') != KIND or type(c.get('version')) is not int
             or c['version'] != 1 or c.get('status') != 'witness'
-            or c.get('case_fingerprint') != case.fingerprint or c.get('scope') != SCOPE):
+            or not case.matches_fingerprint(c.get('case_fingerprint')) or c.get('scope') != SCOPE):
         return False
     layout = Layout(case)
     def site_from_json(obj):
@@ -235,7 +235,7 @@ def _verify(case, c):
         children = proof['children']
         if (s not in sites or s in path or proof['variable'] != case.variables[s[0]]
                 or json.dumps(proof['draws']) != json.dumps([[case.sources[i], j] for i, j in sorted(layout.draws(s))])
-                or proof['outcomes'] != list(case.alphabets[s[0]])
+                or json.dumps(proof['outcomes']) != json.dumps(list(case.outcomes_for_fingerprint(c['case_fingerprint'], s[0])))
                 or not isinstance(children, list) or len(children) != case.cards[s[0]]):
             return False
         for value, child in enumerate(children):

@@ -4,7 +4,6 @@ from .anchors import verify_anchor_cover
 from .covers import verify_cover
 from .decision import FORMAT, verify_decision
 from .weighted import verify_weighted_cover
-from .orbits import verify_orbit_cover
 
 
 def verify(case, certificate):
@@ -17,5 +16,5 @@ def verify(case, certificate):
     if type(kind) is not str or "format" in certificate:
         return False
     check = {"branch-cover": verify_cover, "anchor-cover": verify_anchor_cover,
-             "orbit-cover": verify_orbit_cover, "weighted-anchors": verify_weighted_cover}.get(kind)
+             "weighted-anchors": verify_weighted_cover}.get(kind)
     return bool(check and check(case, certificate))

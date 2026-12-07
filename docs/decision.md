@@ -13,6 +13,23 @@ assert result["status"] == "incompatible"
 assert verify_decision(case, result)
 ```
 
+## Boolean decisions
+
+Use `is_compatible(case)` in loops that only consume a verdict. It returns an actual Boolean for a conclusive solve. When the supplied world, iteration, cut, entry or time budget runs out, it raises `DecisionInconclusive`; its `.reason` identifies the limit. Malformed inputs and native solver option errors retain their own exceptions.
+
+```python
+from classical_supports import DecisionInconclusive, is_compatible
+
+try:
+    compatible = is_compatible(case, strategy="lazy", timeout=5)
+except DecisionInconclusive as err:
+    print(err.reason)
+```
+
+The Boolean route shares all anchor constraints, source domains and forbidden clauses with the certified search. In lazy mode a candidate must pass the complete-world scan before the Boolean route accepts it. In eager and blocker mode the completed formula itself encodes every forbidden outcome, so SAT suffices. A native UNSAT verdict returns immediately, skipping the proof-producing second solve and its RUP replay. The Boolean route also skips certificate serialization and the list of indexed cuts retained for proof regeneration. Call `decide` to obtain reusable evidence. `solver_name` (default `"g4"`) and `solver_options` select a PySAT backend for Boolean queries. For a finite timeout, select a solver supporting limited solves and external interrupts. With an explicit `required` subset, both APIs ask about feasibility of that partial requirement.
+
+On one warm run of the bundled triangle W example with the default district and lazy settings and the Python scanner, the median per-call time was 0.45 ms for `is_compatible` and 2.35 ms for `decide` (five batches of 17 calls per mode). The compatible W-plus-vacuum example took 0.16 ms and 0.23 ms respectively. These measurements include search and receipt construction where applicable and exclude imports.
+
 ## Which sources must be sampled?
 
 Write $T$ for the required positive outcomes and $S$ for all allowed outcomes. By default $T=S$. Fraser's construction draws one independent complete source tuple for every element of $T$. Requiring the designated outcome on every corresponding draw has positive probability. Each fixed recombination of those draws has the original law, so it avoids the forbidden complement with probability one. Finitely many recombinations are involved. A draw exists on which every required outcome appears and no recombination produces a forbidden outcome. Keeping its labels gives finite tables, including when the original source spaces were continuous. Conversely, give every label in a satisfying finite table positive probability and sample the sources independently. This realizes all the designated anchors and stays inside $S$. [Fraser, §4.6](https://arxiv.org/pdf/1902.07091v2)
@@ -35,6 +52,12 @@ A response entry is indexed by the values of its immediate source parents, follo
 `strategy="blockers"` uses a different encoding for graphs with several districts. Fix a complete forbidden outcome $f$, including all its observed parent values. Within a district find all local source tuples whose responses reproduce its part of $f$. The full set of source tuples producing $f$ is the Cartesian product of these district sets, since independently chosen local tuples combine and topological evaluation preserves the pinned parent values. At least one district set must therefore be empty. The formula allocates a selector for each district and projected forbidden pattern, shares it across full outcomes, and requires some blocking selector for each forbidden outcome. A selected row must fail on every local source tuple. Rows seen at a required anchor cannot block and have no selector. This path enumerates the forbidden complement and local tuples and can avoid a much larger global product. Its certificate has `basis="district-fibers"`. A compatible table can be verified by the same empty-fiber checks. A blocker refutation contains no indexed global cuts for probability extraction.
 
 For exclusion, the engine regenerates the selected formula and obtains a Glucose proof. It retains the clause additions and checks reverse unit propagation (RUP) for each addition through the final empty clause. If a native trace has a step that fails RUP, exhaustive binary splitting can rebuild a RUP proof within the configured limits. Ignoring deletion steps is sound because retaining more valid clauses preserves a unit contradiction. The Python verifier regenerates every premise from the case and independently checks the integer clauses with watched-literal unit propagation. Compatible receipts are checked against the original graph, source domains, ordered anchors and all relevant source tuples. Verification requires only the Python standard library. Timings and search counters are informational.
+
+## Sparse contexts and legacy replay
+
+The default `storage="auto"` uses sparse local slots when the dense allocation would exceed the entry budget, or the theoretical table is large compared with the number of visited worlds. For instance, 65 binary nodes can share one source while the last node receives the other 64 observed outputs. The all-zero/all-one support needs only two worlds, yet its last response table has $2^{65}$ theoretical entries. Sparse search allocates the 130 anchor contexts and represents every unmentioned response by zero.
+
+Choose `storage="sparse"` to force this form for a lazy or eager indexed-world search; `storage="dense"` fixes the consecutive slot numbering. District blockers currently use dense indexing. Sparse models store nonzero triples `[node, local_context, outcome]` ordered by node and context. The context encodes immediate observed-parent values first, then source labels. Sparse exclusions allocate CNF variables in first-encounter order along the ordered anchors and retained cuts. Binary outputs use one signed bit; larger alphabets use exactly-one constraints. Sparse receipts carry `storage="sparse-qpc-v1"`. This layout in Fraser mode can replay historical QPC indexed-world proofs as well as its sparse models. Python integers support context IDs beyond 64 bits. The entry budget applies to allocated contexts in sparse mode, with a separate safety ceiling of four times that budget (at least 1,024) on allocated SAT variables. Sparse world searches use a Python dictionary lookup.
 
 ## Partial anchor queries and budgets
 

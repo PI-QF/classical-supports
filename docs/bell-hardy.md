@@ -17,19 +17,15 @@ $$
 p_{0000}p_{1100}\le p_{0100}+p_{1000}+p_{1111}.
 $$
 
-The pure state's violation is $1/576$. Pricing the order-two orbit search on the Born probabilities gives a different inequality. Multiplying the stored unit-budget inequality by four gives
+The pure state's violation is $1/576$. Replace the state by $(1-e)|\psi\rangle\langle\psi|+eI_4/4$ and keep the same coin sources and measurements. The sixteen joint probabilities become $(1-e)p_{xyab}+e/16$. The left side minus the right side is $(4-425e-2e^2)/2304$. Its unique root in $[0,1]$ is $(\sqrt{180657}-425)/4$, between $0.0094$ and $0.0095$. Every positive noise fraction below that root gives a full-support quantum distribution with a strict violation. For $e=1/128$ its smallest atom is $1/2048$.
 
-$$
-p_{0000}P(X=1,Y=1)\le P(X=0)p_{1000}+p_{0100}P(Y=0)+p_{1111}.
-$$
+The search uses the ideal support. The exact validity proof checks all classical response tables, so the same inequality applies after the three ideal zeros become positive.
 
-Now replace the state by $(1-e)|\psi\rangle\langle\psi|+eI_4/4$ and keep the same coin sources and measurements. The sixteen joint probabilities become $(1-e)p_{xyab}+e/16$. In the stored normalization the left side minus the right side is $(1-22e)/768$. Every $0<e<1/22$ therefore gives a **full-support quantum distribution** that violates the extracted classical inequality. At $e=1/32$ its smallest atom is $1/512$ and its violation is $5/12288$. The case used to search has the ideal Hardy zeros. The validity proof checks every deterministic classical response table and consequently also applies when those events have positive probability. This noise threshold is for the displayed witness.
-
-From the repository root, replay the saved proofs and calculate the exact Born probabilities with the standard library. To repeat discovery, install the package with its `witness` extra and add `--discover`.
+From the repository root, replay the saved proof and calculate the exact Born probabilities with the standard library. To repeat discovery with PySAT installed, add `--discover`.
 
 ```sh
 python -S -m examples.bell_hardy
 python -m examples.bell_hardy --discover
 ```
 
-[Graph and support](../examples/bell-hardy.json) · [Born model and replay](../examples/bell_hardy.py) · [Anchor proof](../examples/receipts/bell-hardy-anchor.json) · [Orbit proof](../examples/receipts/bell-hardy-orbit.json) · [Hardy's argument](https://doi.org/10.1103/PhysRevLett.71.1665)
+[Graph and support](../examples/bell-hardy.json) · [Born model and replay](../examples/bell_hardy.py) · [Anchor proof](../examples/receipts/bell-hardy-anchor.json) · [Hardy's argument](https://doi.org/10.1103/PhysRevLett.71.1665)

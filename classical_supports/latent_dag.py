@@ -4,27 +4,27 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
 
-from .model import Case, _children, _name, _named_parents, _names, _sequence, _topological
+from .model import Case, _children, _named_parents, _names, _observed_names, _sequence, _topological
 
 
 def exogenize(
-    observed: Mapping[str, Sequence[str]],
+    observed: Sequence[str] | Mapping[str, Sequence[str]],
     hidden: Sequence[str],
     arrows: Iterable[Sequence[str]],
     *,
-    events: Iterable[Sequence[str]],
+    events: Iterable[Sequence[int]] | Iterable[Sequence[str]],
     order: Sequence[str] | None = None,
+    cardinalities: Sequence[int] | None = None,
 ) -> Case:
     """Reduce a latent DAG to observed arrows and independent roots.
 
     Each arrow is a (parent, child) pair. A directed path gives a projected
     observed arrow or hidden-root incidence when its interior is all hidden.
     The reduction concerns observed distributions with no fixed hidden state
-    space sizes.
+    space sizes. Numeric events and optional cardinalities follow support order.
+    A mapping from node IDs to string alphabets imports a legacy version 1 case.
     """
-    if not isinstance(observed, Mapping):
-        raise ValueError("observed must map node IDs to their alphabets")
-    observed_names = tuple(_name(name, "observed ID") for name in observed)
+    observed_names = _observed_names(observed)
     hidden_names = _names(_sequence(hidden, "hidden"), "hidden")
     if set(observed_names).intersection(hidden_names):
         raise ValueError("observed and hidden node IDs must be distinct")
@@ -54,4 +54,7 @@ def exogenize(
         for node, name in enumerate(hidden_names, start=observed_count)
         if endpoints[node]
     }
-    return Case.from_graph(observed, events=events, arrows=projected_arrows, sources=sources, order=order)
+    return Case.from_graph(
+        observed, events=events, arrows=projected_arrows, sources=sources,
+        order=order, cardinalities=cardinalities,
+    )

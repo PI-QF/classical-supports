@@ -126,37 +126,4 @@ For three pairs, the blocker representation uses 68 fiber clauses where the dist
 
 ## Witness extraction measurements
 
-On triangle W, a warm integral-cover search at uniform-noise fraction `1/10` took 5.16 ms and separate replay took 0.52 ms. It returned the four-term Spiral cover with exact violation gap `33/8000`. At uniform-noise fraction `199/1000` the two-copy orbit search took 222.94 ms and replay took 122.64 ms. It recovered the six-row inequality with exact unit-budget gap `391481/20000000000`. Its matching dual certifies optimality within the specified search with 95 candidate rows and 144 table orbits. These are two different extraction tasks. The reference SAT decisions in the preceding table do not produce these probability bounds. [Integral cover scope](covers.md) · [Orbit search scope](orbits.md)
-
-The timings are medians of three trials after one warm-up per search, measured with the same Python and SciPy versions as above. With the benchmark environment active, run from the checkout root.
-
-```sh
-OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python - <<'PY'
-from fractions import Fraction
-from pathlib import Path
-from statistics import median
-from time import perf_counter
-
-from classical_supports.covers import discover_cover, verify_cover
-from classical_supports.model import Case
-from classical_supports.orbits import discover_orbit_cover, verify_orbit_cover
-from classical_supports.probability import noisy_support
-
-case = Case.from_json(Path("examples/triangle-w.json").read_text())
-for name, discover, verify in (
-    ("Spiral", lambda: discover_cover(case, target=noisy_support(case, Fraction(1, 10))),
-     verify_cover),
-    ("Orbit", lambda: discover_orbit_cover(case, noise=Fraction(199, 1000)),
-     verify_orbit_cover),
-):
-    discovery, replay = [], []
-    for _ in range(4):
-        start = perf_counter()
-        certificate = discover()
-        found = perf_counter()
-        assert verify(case, certificate)
-        discovery.append((found - start) * 1000)
-        replay.append((perf_counter() - found) * 1000)
-    print(name, certificate["gap"], median(discovery[1:]), median(replay[1:]))
-PY
-```
+On triangle W, a warm integral-cover search at uniform-noise fraction `1/10` took 5.16 ms and separate replay took 0.52 ms. It returned the four-term Spiral cover with exact violation gap `33/8000`. The reference SAT decisions in the preceding table answer the support question. The projected branch search additionally constructs and verifies the observable probability bound. To time discovery and replay, call `discover_cover(case, target=noisy_support(case, "1/10"))` and `verify_cover(case, receipt)` separately; the reported medians use three measured trials after one warm-up. [Integral cover scope](covers.md)

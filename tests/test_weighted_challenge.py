@@ -1,0 +1,61 @@
+"""Check the integer SAT scoring circuit against exact pinned response tables."""
+
+from fractions import Fraction as F
+from pathlib import Path
+
+import pytest
+from pysat.solvers import Glucose4
+
+from classical_supports import Case
+from classical_supports._weighted_sat import challenge
+from classical_supports.decision import _Limit
+from classical_supports.weighted import _Tables, _LIMITS
+
+
+def make_model(name):
+    path = Path(__file__).resolve().parents[1] / "examples" / (name + ".json")
+    case = Case.from_json(path.read_text())
+    return _Tables(case, case.events[:2], {k: v[0] for k, v in _LIMITS.items()}, None)
+
+
+def pinned(model, index):
+    """Fix all original response bits independently of the comparison gates."""
+    out = []
+    for v, row in enumerate(model.decode(index)):
+        for i, value in enumerate(row):
+            for bit in range(model.grid.widths[v]):
+                var = model.grid.bases[v] + i*model.grid.widths[v] + bit
+                out.append(var if value & (1 << bit) else -var)
+    return out
+
+
+@pytest.mark.parametrize("name", ["triangle-w", "instrumental", "bell-hardy"])
+@pytest.mark.parametrize("large_bits", [False, True])
+def test_challenger_with_integer_carries_and_strict_ties(name, large_bits):
+    model = make_model(name)
+    n = len(model.rows)
+    # Adjacent odd and even numerators force carries at low and high positions,
+    # including positions beyond an int64. Normalization is strictly rational.
+    raw = [(2**77 + (1 << (j % 13)) + j if large_bits else j+1) for j in range(n)]
+    charges = [F(w, sum(raw)) for w in raw]
+    scores = [sum(c*hits/m for c, hits, m in zip(charges, model.counts(i), model.multiplicity))
+              for i in range(model.table_count)]
+    unit = F(1, 2*sum(raw))
+    thresholds = {F(0), F(1), min(scores), max(scores), scores[0]}
+    thresholds.update(s + unit for s in (min(scores), scores[model.table_count//2], max(scores)))
+    for rho in thresholds:
+        clauses, _ = challenge(model, charges, rho, None, 500_000)
+        with Glucose4(bootstrap_with=clauses) as solver:
+            for i, score in enumerate(scores):
+                assert solver.solve(assumptions=pinned(model, i)) == (score < rho)
+
+
+def test_comparator_stops_when_rational_or_clause_budget_is_exceeded():
+    model = make_model("instrumental")
+    charges = [F(0)]*len(model.rows)
+    charges[0] = F(1, 1 << 512)
+    with pytest.raises(_Limit, match="denominator"):
+        challenge(model, charges, F(1, 3), None, 100_000)
+    charges[0] = F(1, 2)
+    with pytest.raises(_Limit, match="clause"):
+        challenge(model, charges, F(1, 3), None, 1)

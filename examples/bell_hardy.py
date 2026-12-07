@@ -10,8 +10,7 @@ from itertools import product
 import json
 from pathlib import Path
 
-from classical_supports import (Case, discover_anchor_cover, discover_orbit_cover,
-                                evaluate_inequality, verify_anchor_cover, verify_orbit_cover)
+from classical_supports import Case, discover_anchor_cover, evaluate_inequality, verify_anchor_cover
 
 
 HERE = Path(__file__).resolve().parent
@@ -41,24 +40,21 @@ def run(discover=False):
         raise ValueError("case differs from the Born support")
     if discover:
         anchor = discover_anchor_cover(case, max_anchors=2)
-        orbit = discover_orbit_cover(case, order=2, target=pure)
     else:
         anchor = json.loads((HERE / "receipts/bell-hardy-anchor.json").read_text())
-        orbit = json.loads((HERE / "receipts/bell-hardy-orbit.json").read_text())
-    if not verify_anchor_cover(case, anchor) or not verify_orbit_cover(case, orbit):
+    if not verify_anchor_cover(case, anchor):
         raise ValueError("cover proof failed replay")
 
-    noisy = born_law(Fraction(1, 32))
+    noisy = born_law(Fraction(1, 128))
     ideal_gap = evaluate_inequality(case, anchor["inequality"], pure)[2]
-    orbit_gap = evaluate_inequality(case, orbit["inequality"], pure)[2]
-    noisy_gap = evaluate_inequality(case, orbit["inequality"], noisy)[2]
-    if min(noisy) <= 0 or min(ideal_gap, orbit_gap, noisy_gap) <= 0:
+    noisy_gap = evaluate_inequality(case, anchor["inequality"], noisy)[2]
+    if min(noisy) <= 0 or min(ideal_gap, noisy_gap) <= 0:
         raise ValueError("expected strictly positive quantum violations")
-    return ideal_gap, orbit_gap, noisy_gap
+    return ideal_gap, noisy_gap
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--discover", action="store_true", help="run the generic searches again")
     gaps = run(parser.parse_args().discover)
-    print(f"Anchor gap {gaps[0]}; orbit gap {gaps[1]}; full-support noisy orbit gap {gaps[2]}")
+    print(f"Anchor gap {gaps[0]}; full-support noisy gap {gaps[1]}")
